@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDENTERRA V4</title>
+<title>IDENTERRA V4.1</title>
 
 <style>
 *{box-sizing:border-box}
@@ -16,25 +16,25 @@ main{max-width:650px;margin:auto;padding:20px}
 input,select{width:100%;background:#14263e;color:white;border:1px solid #806c3d;padding:15px;border-radius:10px;font-size:16px;margin:8px 0}
 header select{width:auto}
 button{width:100%;background:#14263e;border:1px solid #806c3d;color:white;padding:16px;border-radius:12px;margin:7px 0;font-size:16px;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}
+button:disabled{opacity:.5}
 .primary{background:#d4af37;color:#08182d;font-weight:bold}
 .panel{background:#14263e;border:1px solid #806c3d;border-radius:15px;padding:20px;margin-top:20px}
 .identity{background:linear-gradient(135deg,#203b59,#0b192c);border:1px solid #d4af37;border-radius:22px;padding:24px;margin:20px 0}
 .avatar{font-size:45px}
 .number{color:#d4af37;overflow-wrap:anywhere;font-size:15px}
 .status{display:inline-block;background:#d4af3718;color:#e5c76a;padding:8px 12px;border-radius:20px;font-size:13px}
-#qr{background:white;padding:15px;width:fit-content;max-width:100%;margin:20px auto;border-radius:10px}
-#qr canvas{max-width:100%;height:auto}
+#qr{background:white;padding:20px;width:fit-content;max-width:100%;margin:20px auto;border-radius:10px}
+#qr img,#qr canvas{max-width:100%;height:auto}
 footer{text-align:center;color:#aab5c5;padding:30px;font-size:12px;line-height:1.8}
 a{color:#d4af37}
 label{display:block;margin-top:12px}
-#message{color:#e5c76a;overflow-wrap:anywhere}
+#message,#qrMessage{color:#e5c76a;overflow-wrap:anywhere}
 [hidden]{display:none!important}
 </style>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
 </head>
 
@@ -62,14 +62,13 @@ label{display:block;margin-top:12px}
 
 <main>
 
-<p class="gold">GLOBAL DIGITAL ID — V4 BETA</p>
+<p class="gold">GLOBAL DIGITAL ID — V4.1 BETA</p>
 
 <p id="message" role="status"></p>
 
 <section id="auth" class="panel">
 
 <h2 class="gold" id="authTitle"></h2>
-
 <p id="authInfo"></p>
 
 <form id="loginForm">
@@ -83,7 +82,6 @@ label{display:block;margin-top:12px}
 <button class="primary" type="submit" id="login"></button>
 
 </form>
-
 </section>
 
 <section id="setup" class="panel" hidden>
@@ -109,7 +107,6 @@ label{display:block;margin-top:12px}
 <button type="submit" class="primary" id="create"></button>
 
 </form>
-
 </section>
 
 <section id="dashboard" hidden>
@@ -123,11 +120,8 @@ label{display:block;margin-top:12px}
 <div class="avatar">👤</div>
 
 <h2 id="displayName"></h2>
-
 <p class="number" id="displayID"></p>
-
 <p id="displayCountry"></p>
-
 <p id="displayType"></p>
 
 <span class="status" id="displayStatus"></span>
@@ -149,9 +143,9 @@ label{display:block;margin-top:12px}
 
 <p id="description"></p>
 
-<div id="qr" hidden>
-<canvas id="qrCanvas"></canvas>
-</div>
+<div id="qr" hidden></div>
+
+<p id="qrMessage" role="status"></p>
 
 </div>
 
@@ -226,7 +220,7 @@ home:"Retour au site principal",
 loading:"Chargement...",
 error:"Une erreur est survenue.",
 loginError:"Connexion impossible. Vérifiez vos identifiants.",
-qrError:"Le QR code ne peut pas être affiché."
+qrError:"Impossible de générer le QR code. Rechargez la page."
 },
 
 en:{
@@ -270,7 +264,7 @@ home:"Back to main website",
 loading:"Loading...",
 error:"An error occurred.",
 loginError:"Unable to sign in. Check your credentials.",
-qrError:"Unable to display the QR code."
+qrError:"Unable to generate QR code. Reload the page."
 },
 
 es:{
@@ -314,7 +308,7 @@ home:"Volver al sitio principal",
 loading:"Cargando...",
 error:"Se produjo un error.",
 loginError:"No se puede iniciar sesión. Comprueba tus credenciales.",
-qrError:"No se puede mostrar el código QR."
+qrError:"No se puede generar el código QR. Recarga la página."
 }
 
 };
@@ -407,15 +401,19 @@ el("panel").hidden=true;
 el("logout").hidden=true;
 
 el("password").value="";
+el("profileForm").reset();
+
 el("displayName").textContent="";
 el("displayID").textContent="";
 el("displayCountry").textContent="";
 el("displayType").textContent="";
 el("displayStatus").textContent="";
 
-const canvas=el("qrCanvas");
-canvas.width=1;
-canvas.height=1;
+el("qr").replaceChildren();
+el("qr").hidden=true;
+el("qrMessage").textContent="";
+el("description").textContent="";
+el("panelTitle").textContent="";
 
 }
 
@@ -429,11 +427,15 @@ el("dashboard").hidden=true;
 el("panel").hidden=true;
 el("logout").hidden=false;
 
+const currentUser=user.id;
+
 const result=await client
 .from("profiles")
 .select("*")
-.eq("user_id",user.id)
+.eq("user_id",currentUser)
 .maybeSingle();
+
+if(!user||user.id!==currentUser)return;
 
 if(result.error){
 message(t().error+" "+result.error.code);
@@ -525,7 +527,7 @@ return;
 
 el("profileForm").reset();
 
-await loadProfile();
+if(user)await loadProfile();
 
 }catch(error){
 
@@ -539,7 +541,7 @@ setBusy(false);
 
 });
 
-async function showPanel(i,scroll=true){
+function showPanel(i,scroll=true){
 
 if(!profile)return;
 
@@ -548,34 +550,40 @@ active=i;
 el("panel").hidden=false;
 el("panelTitle").textContent=t().buttons[i];
 el("description").textContent=t().desc[i];
-el("qr").hidden=i!==1;
+
+el("qr").hidden=true;
+el("qr").replaceChildren();
+el("qrMessage").textContent="";
 
 if(i===0){
+
 el("description").textContent+=" "+profile.identerra_id;
+
 }
 
 if(i===1){
 
 try{
 
-if(typeof QRCode==="undefined"){
+if(typeof window.QRCode!=="function"){
 throw new Error("QR unavailable");
 }
 
-await QRCode.toCanvas(
-el("qrCanvas"),
-profile.identerra_id,
-{
+el("qr").hidden=false;
+
+new window.QRCode(el("qr"),{
+text:profile.identerra_id,
 width:240,
-margin:4,
-errorCorrectionLevel:"M"
-}
-);
+height:240,
+colorDark:"#000000",
+colorLight:"#ffffff",
+correctLevel:window.QRCode.CorrectLevel.M
+});
 
 }catch(error){
 
 el("qr").hidden=true;
-message(t().qrError);
+el("qrMessage").textContent=t().qrError;
 
 }
 
@@ -588,7 +596,9 @@ el("panel").scrollIntoView({behavior:"smooth"});
 }
 
 for(let i=0;i<6;i++){
+
 el("b"+i).addEventListener("click",()=>showPanel(i));
+
 }
 
 el("logout").addEventListener("click",async()=>{
@@ -643,6 +653,12 @@ detectSessionInUrl:false
 
 setBusy(true);
 
+client.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT"){
+resetView();
+}
+});
+
 const result=await client.auth.getUser();
 
 if(result.data.user&&!result.error){
@@ -655,12 +671,6 @@ await loadProfile();
 resetView();
 
 }
-
-client.auth.onAuthStateChange((event)=>{
-if(event==="SIGNED_OUT"){
-resetView();
-}
-});
 
 }catch(error){
 
