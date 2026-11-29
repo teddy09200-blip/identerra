@@ -4,127 +4,264 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDENTERRA — Digital Identity</title>
+<title>IDENTERRA V2</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-background:#08182d;
-color:white;
-font-family:Arial,sans-serif;
-}
-header{
-text-align:center;
-padding:30px 15px;
-border-bottom:1px solid #d4af37;
-}
-h1{
-color:#d4af37;
-letter-spacing:5px;
-margin:0;
-}
-.subtitle{color:#c6a85b}
-main{
-max-width:600px;
-margin:auto;
-padding:20px;
-}
-.identity{
-background:linear-gradient(135deg,#182e49,#0b192c);
-border:1px solid #d4af37;
-border-radius:20px;
-padding:24px;
-margin-bottom:24px;
-}
+body{margin:0;background:#08182d;color:#fff;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;border-bottom:1px solid #d4af37}
+h1{color:#d4af37;letter-spacing:5px;margin:12px 0}
 .gold{color:#d4af37}
-.avatar{font-size:48px}
-button{
-display:block;
-width:100%;
-padding:18px;
-margin:12px 0;
-background:#14263e;
-border:1px solid #806c3d;
-border-radius:12px;
-color:white;
-font-size:16px;
-text-align:left;
-cursor:pointer;
-}
-button:hover{background:#243c59}
-#panel{
-background:#14263e;
-border-radius:12px;
-padding:20px;
-margin-top:20px;
-}
-footer{
-text-align:center;
-padding:25px;
-color:#aab5c5;
-font-size:12px;
-}
+main{max-width:650px;margin:auto;padding:20px}
+select{background:#14263e;color:#fff;border:1px solid #d4af37;padding:10px;border-radius:8px}
+.identity{background:linear-gradient(135deg,#203b59,#0b192c);border:1px solid #d4af37;border-radius:22px;padding:24px;margin:20px 0;box-shadow:0 10px 30px #0005}
+.avatar{font-size:45px}
+.number{letter-spacing:3px;color:#d4af37}
+.status{display:inline-block;background:#d4af3718;color:#e5c76a;padding:8px 12px;border-radius:20px;font-size:13px}
+button{width:100%;background:#14263e;border:1px solid #806c3d;color:white;padding:18px;border-radius:12px;margin:7px 0;font-size:16px;text-align:left;cursor:pointer}
+button:hover{background:#203b59}
+#panel{background:#14263e;border:1px solid #806c3d;border-radius:15px;padding:20px;margin-top:20px}
+#qr{background:white;padding:15px;width:fit-content;margin:20px auto;border-radius:10px}
+footer{text-align:center;color:#aab5c5;padding:30px;font-size:12px;line-height:1.8}
 a{color:#d4af37}
+svg{max-width:100%}
 </style>
 </head>
 <body>
 
 <header>
-<div style="font-size:40px">🌐</div>
+<svg width="75" height="85" viewBox="0 0 100 110" fill="none" stroke="#d4af37" stroke-width="3">
+<path d="M50 5 L92 20 V53 Q90 85 50 104 Q10 85 8 53 V20 Z"/>
+<circle cx="50" cy="50" r="29"/>
+<ellipse cx="50" cy="50" rx="13" ry="29"/>
+<path d="M21 50 H79 M27 35 H73 M27 65 H73"/>
+</svg>
 <h1>IDENTERRA</h1>
-<p class="subtitle">One Identity. One World.</p>
+<p class="gold">One Identity. One World.</p>
+<select id="language" onchange="translate()">
+<option value="fr">🇫🇷 Français</option>
+<option value="en">🇬🇧 English</option>
+<option value="es">🇪🇸 Español</option>
+</select>
 </header>
 
 <main>
-
-<p class="gold">GLOBAL DIGITAL ID — PROTOTYPE</p>
+<p class="gold">GLOBAL DIGITAL ID — V2</p>
 
 <div class="identity">
+<div class="gold">IDENTERRA GLOBAL PASS</div>
+<br>
 <div class="avatar">👤</div>
-<h2>Utilisateur Démo</h2>
-<p>ID : IT-DEMO-0001</p>
-<p>Pays : France</p>
-<hr>
-<p class="gold">Identité non vérifiée</p>
-<p>Carte de démonstration</p>
+<h2 id="username"></h2>
+<p class="number">IT-DEMO-0001</p>
+<p id="country"></p>
+<span class="status" id="status"></span>
+<p id="demo"></p>
 </div>
 
-<button onclick="show('identity')">👤 Mon identité</button>
-<button onclick="show('qr')">▦ Mon QR code</button>
-<button onclick="show('pro')">💼 Espace professionnel</button>
-<button onclick="show('business')">🏢 Espace entreprise</button>
-<button onclick="show('security')">🛡 Sécurité et confidentialité</button>
-<button onclick="show('connect')">🌐 IDENTERRA Connect</button>
+<button onclick="show(0)" id="b0"></button>
+<button onclick="show(1)" id="b1"></button>
+<button onclick="show(2)" id="b2"></button>
+<button onclick="show(3)" id="b3"></button>
+<button onclick="show(4)" id="b4"></button>
+<button onclick="show(5)" id="b5"></button>
 
-<div id="panel" hidden></div>
-
+<div id="panel" hidden>
+<h2 class="gold" id="panelTitle"></h2>
+<p id="description"></p>
+<div id="qr" hidden></div>
+</div>
 </main>
 
 <footer>
 IDENTERRA © 2026<br>
-One Identity. One World.<br><br>
-Prototype — Données fictives uniquement.<br>
-Aucune identité officielle ni vérification réelle.<br><br>
-<a href="index.html">Retour au site officiel</a>
+One Identity. One World.<br>
+<p id="warning"></p>
+<a href="index.html" id="home"></a>
 </footer>
 
 <script>
-const pages = {
-identity: "Votre identité numérique IDENTERRA. Profil fictif de démonstration : IT-DEMO-0001.",
-qr: "Le QR code personnel sera disponible dans une prochaine version.",
-pro: "Votre futur espace professionnel et votre profil numérique.",
-business: "Votre futur espace de gestion de votre entreprise.",
-security: "Ce prototype ne collecte aucune donnée personnelle et ne réalise aucune vérification d'identité.",
-connect: "Futur service de connexion aux plateformes et partenaires IDENTERRA."
+const languages={
+fr:{
+name:"Utilisateur Démo",
+country:"Pays : France",
+status:"Identité non vérifiée",
+demo:"Carte de démonstration",
+buttons:["👤 Mon identité","▦ Mon QR code","💼 Espace professionnel","🏢 Espace entreprise","🛡 Sécurité et confidentialité","🌐 IDENTERRA Connect"],
+desc:[
+"Profil fictif IDENTERRA. Identifiant : IT-DEMO-0001.",
+"Scannez ce QR code pour lire notre identifiant fictif. Il ne constitue pas une preuve d’identité.",
+"Futur espace de gestion de votre identité professionnelle.",
+"Futur espace de gestion et de vérification des entreprises.",
+"Ce prototype ne demande aucune donnée personnelle.",
+"Futur service de connexion aux plateformes et partenaires."
+],
+warning:"Prototype public. Données fictives uniquement. Aucune vérification réelle ni identité officielle.",
+home:"Retour au site principal"
+},
+en:{
+name:"Demo User",
+country:"Country: France",
+status:"Unverified identity",
+demo:"Demonstration card",
+buttons:["👤 My identity","▦ My QR code","💼 Professional area","🏢 Business area","🛡 Security and privacy","🌐 IDENTERRA Connect"],
+desc:[
+"Fictional IDENTERRA profile. ID: IT-DEMO-0001.",
+"Scan this QR code to read our fictional ID. It is not proof of identity.",
+"Future professional identity management area.",
+"Future business management and verification area.",
+"This prototype does not request personal data.",
+"Future connection service for platforms and partners."
+],
+warning:"Public prototype. Fictional data only. No real verification or official identity.",
+home:"Back to main website"
+},
+es:{
+name:"Usuario Demo",
+country:"País: Francia",
+status:"Identidad no verificada",
+demo:"Tarjeta de demostración",
+buttons:["👤 Mi identidad","▦ Mi código QR","💼 Área profesional","🏢 Área empresarial","🛡 Seguridad y privacidad","🌐 IDENTERRA Connect"],
+desc:[
+"Perfil ficticio IDENTERRA. ID: IT-DEMO-0001.",
+"Escanea este código QR para leer nuestro ID ficticio. No es una prueba de identidad.",
+"Futura área de identidad profesional.",
+"Futura área de gestión y verificación empresarial.",
+"Este prototipo no solicita datos personales.",
+"Futuro servicio de conexión con plataformas y socios."
+],
+warning:"Prototipo público. Solo datos ficticios. Sin verificación real ni identidad oficial.",
+home:"Volver al sitio principal"
+}
 };
 
-function show(page){
-const panel = document.getElementById("panel");
-panel.hidden = false;
-panel.textContent = pages[page];
-panel.scrollIntoView({behavior:"smooth"});
+let active=-1;
+function current(){
+return languages[document.getElementById("language").value];
 }
-</script>
 
+function translate(){
+const t=current();
+document.getElementById("username").textContent=t.name;
+document.getElementById("country").textContent=t.country;
+document.getElementById("status").textContent=t.status;
+document.getElementById("demo").textContent=t.demo;
+document.getElementById("warning").textContent=t.warning;
+document.getElementById("home").textContent=t.home;
+document.documentElement.lang=document.getElementById("language").value;
+t.buttons.forEach((v,i)=>document.getElementById("b"+i).textContent=v);
+if(active>=0)show(active,false);
+}
+
+function show(i,scroll=true){
+active=i;
+const t=current();
+const panel=document.getElementById("panel");
+panel.hidden=false;
+document.getElementById("panelTitle").textContent=t.buttons[i];
+document.getElementById("description").textContent=t.desc[i];
+const qr=document.getElementById("qr");
+qr.hidden=i!==1;
+if(i===1)drawQR();
+if(scroll)panel.scrollIntoView({behavior:"smooth"});
+}
+
+function drawQR(){
+const data="IT-DEMO-0001";
+const n=21;
+const m=Array.from({length:n},()=>Array(n).fill(null));
+function set(x,y,v){
+if(x>=0&&y>=0&&x<n&&y<n)m[y][x]=v;
+}
+function finder(x,y){
+for(let j=-1;j<=7;j++)
+for(let i=-1;i<=7;i++){
+let v=i>=0&&i<7&&j>=0&&j<7&&
+(i===0||i===6||j===0||j===6||
+(i>=2&&i<=4&&j>=2&&j<=4));
+set(x+i,y+j,v?1:0);
+}
+}
+finder(0,0);finder(14,0);finder(0,14);
+for(let i=8;i<13;i++){
+set(i,6,i%2===0?1:0);
+set(6,i,i%2===0?1:0);
+}
+const fmt=0x77c4;
+for(let i=0;i<15;i++){
+const b=(fmt>>i)&1;
+if(i<6)set(8,i,b);
+else if(i<8)set(8,i+1,b);
+else if(i===8)set(7,8,b);
+else set(14-i,8,b);
+if(i<8)set(n-1-i,8,b);
+else set(8,n-15+i,b);
+}
+set(8,n-8,1);
+
+let bits=[];
+function add(v,l){
+for(let i=l-1;i>=0;i--)bits.push((v>>i)&1);
+}
+add(4,4);add(data.length,8);
+for(const c of data)add(c.charCodeAt(0),8);
+add(0,4);
+while(bits.length%8)bits.push(0);
+let bytes=[];
+for(let i=0;i<bits.length;i+=8)
+bytes.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+let pad=0;
+while(bytes.length<19)bytes.push(pad++%2?17:236);
+
+function mul(a,b){
+let r=0;
+while(b){
+if(b&1)r^=a;
+a<<=1;
+if(a&256)a^=285;
+b>>=1;
+}
+return r;
+}
+let g=[1],root=1;
+for(let i=0;i<7;i++){
+let p=Array(g.length+1).fill(0);
+g.forEach((v,j)=>{
+p[j]^=v;
+p[j+1]^=mul(v,root);
+});
+g=p;
+root=mul(root,2);
+}
+let rem=bytes.concat(Array(7).fill(0));
+for(let i=0;i<19;i++){
+let f=rem[i];
+for(let j=0;j<g.length;j++)
+rem[i+j]^=mul(g[j],f);
+}
+bits=[];
+bytes.concat(rem.slice(19)).forEach(v=>add(v,8));
+let k=0,up=true;
+for(let x=n-1;x>0;x-=2){
+if(x===6)x--;
+for(let j=0;j<n;j++){
+let y=up?n-1-j:j;
+for(let d=0;d<2;d++){
+let xx=x-d;
+if(m[y][xx]===null){
+m[y][xx]=(bits[k++]||0)^((xx+y)%2===0?1:0);
+}
+}
+}
+up=!up;
+}
+let s='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="white"/>';
+for(let y=0;y<n;y++)
+for(let x=0;x<n;x++)
+if(m[y][x])s+='<rect x="'+(x+4)+'" y="'+(y+4)+'" width="1" height="1" fill="black"/>';
+document.getElementById("qr").innerHTML=s+"</svg>";
+}
+
+translate();
+</script>
 </body>
 </html>
