@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDENTERRA — Digital Identity</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#08182d;
+color:white;
+font-family:Arial,sans-serif;
+}
+header{
+text-align:center;
+padding:30px 15px;
+border-bottom:1px solid #d4af37;
+}
+h1{
+color:#d4af37;
+letter-spacing:5px;
+margin:0;
+}
+.subtitle{color:#c6a85b}
+main{
+max-width:600px;
+margin:auto;
+padding:20px;
+}
+.identity{
+background:linear-gradient(135deg,#182e49,#0b192c);
+border:1px solid #d4af37;
+border-radius:20px;
+padding:24px;
+margin-bottom:24px;
+}
+.gold{color:#d4af37}
+.avatar{font-size:48px}
+button{
+display:block;
+width:100%;
+padding:18px;
+margin:12px 0;
+background:#14263e;
+border:1px solid #806c3d;
+border-radius:12px;
+color:white;
+font-size:16px;
+text-align:left;
+cursor:pointer;
+}
+button:hover{background:#243c59}
+#panel{
+background:#14263e;
+border-radius:12px;
+padding:20px;
+margin-top:20px;
+}
+footer{
+text-align:center;
+padding:25px;
+color:#aab5c5;
+font-size:12px;
+}
+a{color:#d4af37}
+</style>
+</head>
+<body>
+
+<header>
+<div style="font-size:40px">🌐</div>
+<h1>IDENTERRA</h1>
+<p class="subtitle">One Identity. One World.</p>
+</header>
+
+<main>
+
+<p class="gold">GLOBAL DIGITAL ID — PROTOTYPE</p>
+
+<div class="identity">
+<div class="avatar">👤</div>
+<h2>Utilisateur Démo</h2>
+<p>ID : IT-DEMO-0001</p>
+<p>Pays : France</p>
+<hr>
+<p class="gold">Identité non vérifiée</p>
+<p>Carte de démonstration</p>
+</div>
+
+<button onclick="show('identity')">👤 Mon identité</button>
+<button onclick="show('qr')">▦ Mon QR code</button>
+<button onclick="show('pro')">💼 Espace professionnel</button>
+<button onclick="show('business')">🏢 Espace entreprise</button>
+<button onclick="show('security')">🛡 Sécurité et confidentialité</button>
+<button onclick="show('connect')">🌐 IDENTERRA Connect</button>
+
+<div id="panel" hidden></div>
+
+</main>
+
+<footer>
+IDENTERRA © 2026<br>
+One Identity. One World.<br><br>
+Prototype — Données fictives uniquement.<br>
+Aucune identité officielle ni vérification réelle.<br><br>
+<a href="index.html">Retour au site officiel</a>
+</footer>
+
+<script>
+const pages = {
+identity: "Votre identité numérique IDENTERRA. Profil fictif de démonstration : IT-DEMO-0001.",
+qr: "Le QR code personnel sera disponible dans une prochaine version.",
+pro: "Votre futur espace professionnel et votre profil numérique.",
+business: "Votre futur espace de gestion de votre entreprise.",
+security: "Ce prototype ne collecte aucune donnée personnelle et ne réalise aucune vérification d'identité.",
+connect: "Futur service de connexion aux plateformes et partenaires IDENTERRA."
+};
+
+function show(page){
+const panel = document.getElementById("panel");
+panel.hidden = false;
+panel.textContent = pages[page];
+panel.scrollIntoView({behavior:"smooth"});
+}
+</script>
+
+</body>
+</html>
