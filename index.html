@@ -1,0 +1,239 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDENTERRA | One Identity. One World.</title>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+background:#081c30;
+color:#fff;
+font-family:Arial,sans-serif;
+line-height:1.6;
+}
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 6%;
+border-bottom:1px solid #34495e;
+}
+.logo{
+color:#d5b77b;
+font-size:23px;
+font-weight:bold;
+letter-spacing:3px;
+}
+select{
+background:#142c43;
+color:white;
+padding:8px;
+border:1px solid #d5b77b;
+border-radius:6px;
+}
+.hero{
+text-align:center;
+padding:80px 20px;
+background:radial-gradient(ellipse at center,#1c3d59,#081c30 75%);
+}
+.globe{
+width:130px;
+height:130px;
+margin:auto;
+}
+h1{
+font-size:clamp(34px,6vw,65px);
+line-height:1.15;
+}
+h2{color:#d5b77b}
+.gold{color:#d5b77b}
+p{color:#b9c9d8}
+.btn{
+display:inline-block;
+background:#d5b77b;
+color:#081c30;
+padding:14px 25px;
+border-radius:7px;
+text-decoration:none;
+font-weight:bold;
+margin:8px;
+}
+section{
+padding:45px 6%;
+max-width:1200px;
+margin:auto;
+}
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+gap:20px;
+}
+.card{
+background:#142c43;
+border:1px solid #34495e;
+padding:25px;
+border-radius:14px;
+}
+.price{
+font-size:32px;
+color:#d5b77b;
+font-weight:bold;
+}
+.center{text-align:center}
+footer{
+text-align:center;
+padding:30px;
+border-top:1px solid #34495e;
+font-size:13px;
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">IDENTERRA</div>
+<select id="language" onchange="changeLanguage(this.value)" aria-label="Language">
+<option value="en">English</option>
+<option value="fr">Français</option>
+<option value="es">Español</option>
+</select>
+</header>
+
+<div class="hero">
+<svg class="globe" viewBox="0 0 120 120">
+<g fill="none" stroke="#d5b77b" stroke-width="2">
+<circle cx="60" cy="60" r="48"/>
+<ellipse cx="60" cy="60" rx="25" ry="48"/>
+<path d="M12 60H108 M23 30Q60 48 97 30 M23 90Q60 72 97 90"/>
+</g>
+<path d="M60 33L83 43V64Q83 83 60 94Q37 83 37 64V43Z" fill="#081c30" stroke="#d5b77b" stroke-width="2"/>
+<path d="M48 62L57 71L74 51" fill="none" stroke="#d5b77b" stroke-width="4"/>
+</svg>
+
+<p class="gold">ONE IDENTITY. ONE WORLD.</p>
+<h1 data-t="headline">Your identity.<br>Without borders.</h1>
+<p data-t="intro">A global digital identity project designed for individuals, businesses and online platforms.</p>
+<a class="btn" href="#solutions" data-t="discover">Discover IDENTERRA</a>
+<p data-t="status">International project — Coming soon</p>
+</div>
+
+<section id="solutions">
+<h2 class="center" data-t="solutions">Our future solutions</h2>
+<div class="cards">
+
+<div class="card">
+<h2>IDENTERRA Personal</h2>
+<p data-t="personal">A reusable digital identity for everyday online services.</p>
+<div class="price">9.90 €</div>
+<p data-t="annual">Proposed annual price</p>
+</div>
+
+<div class="card">
+<h2>IDENTERRA Business</h2>
+<p data-t="business">A digital identity for companies and international commerce.</p>
+<div class="price">99 €</div>
+<p data-t="annual">Proposed annual price</p>
+</div>
+
+<div class="card">
+<h2>IDENTERRA Connect</h2>
+<p data-t="connect">A future integration solution for digital platforms worldwide.</p>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2 data-t="security">Security by design</h2>
+<div class="cards">
+<div class="card">
+<h3 data-t="face">Facial verification</h3>
+<p data-t="faceText">Planned identity verification with liveness detection.</p>
+</div>
+<div class="card">
+<h3 data-t="privacy">Privacy first</h3>
+<p data-t="privacyText">Your identity stays under your control. No sale of personal data.</p>
+</div>
+<div class="card">
+<h3 data-t="global">Global vision</h3>
+<p data-t="globalText">Designed for international adoption and interoperability.</p>
+</div>
+</div>
+</section>
+
+<section class="center">
+<h2 data-t="early">Early access — Coming soon</h2>
+<p data-t="earlyText">Our international waiting list will open soon.</p>
+<p data-t="notice">This website presents a project in development. No identity verification, payment or biometric data collection is currently available.</p>
+</section>
+
+<footer>
+<p>IDENTERRA — One Identity. One World.</p>
+<p data-t="footer">Provisional brand — Independent project — 2026</p>
+</footer>
+
+<script>
+const en={};
+document.querySelectorAll("[data-t]").forEach(el=>{
+en[el.dataset.t]=el.innerHTML;
+});
+const translations={
+en:en,
+fr:{
+headline:"Votre identité.<br>Sans frontières.",
+intro:"Un projet mondial d'identité numérique destiné aux particuliers, entreprises et plateformes.",
+discover:"Découvrir IDENTERRA",
+status:"Projet international — Prochainement",
+solutions:"Nos futures solutions",
+personal:"Une identité numérique réutilisable pour les services du quotidien.",
+business:"Une identité numérique pour les entreprises et le commerce international.",
+annual:"Tarif annuel envisagé",
+connect:"Une future solution d'intégration pour les plateformes du monde entier.",
+security:"La sécurité dès la conception",
+face:"Vérification faciale",
+faceText:"Vérification d'identité envisagée avec détection du vivant.",
+privacy:"Confidentialité",
+privacyText:"Votre identité reste sous votre contrôle. Aucune revente de données personnelles.",
+global:"Vision mondiale",
+globalText:"Conçu pour une adoption internationale et l'interopérabilité.",
+early:"Accès anticipé — Prochainement",
+earlyText:"Notre liste d'attente internationale ouvrira prochainement.",
+notice:"Ce site présente un projet en développement. Aucun paiement, aucune vérification d'identité ni collecte biométrique ne sont actuellement disponibles.",
+footer:"Marque provisoire — Projet indépendant — 2026"
+},
+es:{
+headline:"Tu identidad.<br>Sin fronteras.",
+intro:"Un proyecto global de identidad digital para personas, empresas y plataformas.",
+discover:"Descubrir IDENTERRA",
+status:"Proyecto internacional — Próximamente",
+solutions:"Nuestras futuras soluciones",
+personal:"Una identidad digital reutilizable para servicios cotidianos.",
+business:"Identidad digital para empresas y comercio internacional.",
+annual:"Precio anual propuesto",
+connect:"Una futura solución de integración para plataformas digitales.",
+security:"Seguridad desde el diseño",
+face:"Verificación facial",
+faceText:"Verificación de identidad prevista con detección de vida.",
+privacy:"Privacidad",
+privacyText:"Tu identidad bajo tu control. Sin venta de datos personales.",
+global:"Visión global",
+globalText:"Diseñado para la adopción internacional y la interoperabilidad.",
+early:"Acceso anticipado — Próximamente",
+earlyText:"Nuestra lista de espera internacional abrirá pronto.",
+notice:"Proyecto en desarrollo. Actualmente no se realizan pagos, verificaciones de identidad ni recopilación de datos biométricos.",
+footer:"Marca provisional — Proyecto independiente — 2026"
+}
+};
+function changeLanguage(lang){
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-t]").forEach(el=>{
+el.innerHTML=translations[lang][el.dataset.t]||en[el.dataset.t];
+});
+}
+</script>
+</body>
+</html>
