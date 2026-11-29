@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDENTERRA V2</title>
+<title>IDENTERRA V2.1</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#08182d;color:#fff;font-family:Arial,sans-serif}
@@ -20,10 +20,11 @@ select{background:#14263e;color:#fff;border:1px solid #d4af37;padding:10px;borde
 button{width:100%;background:#14263e;border:1px solid #806c3d;color:white;padding:18px;border-radius:12px;margin:7px 0;font-size:16px;text-align:left;cursor:pointer}
 button:hover{background:#203b59}
 #panel{background:#14263e;border:1px solid #806c3d;border-radius:15px;padding:20px;margin-top:20px}
-#qr{background:white;padding:15px;width:fit-content;margin:20px auto;border-radius:10px}
+#qr{background:white;padding:15px;width:fit-content;max-width:100%;margin:20px auto;border-radius:10px}
 footer{text-align:center;color:#aab5c5;padding:30px;font-size:12px;line-height:1.8}
 a{color:#d4af37}
-svg{max-width:100%}
+svg{max-width:100%;height:auto}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -35,9 +36,11 @@ svg{max-width:100%}
 <ellipse cx="50" cy="50" rx="13" ry="29"/>
 <path d="M21 50 H79 M27 35 H73 M27 65 H73"/>
 </svg>
+
 <h1>IDENTERRA</h1>
 <p class="gold">One Identity. One World.</p>
-<select id="language" onchange="translate()">
+
+<select id="language" aria-label="Language">
 <option value="fr">🇫🇷 Français</option>
 <option value="en">🇬🇧 English</option>
 <option value="es">🇪🇸 Español</option>
@@ -45,7 +48,8 @@ svg{max-width:100%}
 </header>
 
 <main>
-<p class="gold">GLOBAL DIGITAL ID — V2</p>
+
+<p class="gold">GLOBAL DIGITAL ID — V2.1</p>
 
 <div class="identity">
 <div class="gold">IDENTERRA GLOBAL PASS</div>
@@ -58,18 +62,19 @@ svg{max-width:100%}
 <p id="demo"></p>
 </div>
 
-<button onclick="show(0)" id="b0"></button>
-<button onclick="show(1)" id="b1"></button>
-<button onclick="show(2)" id="b2"></button>
-<button onclick="show(3)" id="b3"></button>
-<button onclick="show(4)" id="b4"></button>
-<button onclick="show(5)" id="b5"></button>
+<button id="b0"></button>
+<button id="b1"></button>
+<button id="b2"></button>
+<button id="b3"></button>
+<button id="b4"></button>
+<button id="b5"></button>
 
 <div id="panel" hidden>
 <h2 class="gold" id="panelTitle"></h2>
 <p id="description"></p>
 <div id="qr" hidden></div>
 </div>
+
 </main>
 
 <footer>
@@ -80,13 +85,23 @@ One Identity. One World.<br>
 </footer>
 
 <script>
-const languages={
+"use strict";
+
+const languages = {
+
 fr:{
 name:"Utilisateur Démo",
 country:"Pays : France",
 status:"Identité non vérifiée",
 demo:"Carte de démonstration",
-buttons:["👤 Mon identité","▦ Mon QR code","💼 Espace professionnel","🏢 Espace entreprise","🛡 Sécurité et confidentialité","🌐 IDENTERRA Connect"],
+buttons:[
+"👤 Mon identité",
+"▦ Mon QR code",
+"💼 Espace professionnel",
+"🏢 Espace entreprise",
+"🛡 Sécurité et confidentialité",
+"🌐 IDENTERRA Connect"
+],
 desc:[
 "Profil fictif IDENTERRA. Identifiant : IT-DEMO-0001.",
 "Scannez ce QR code pour lire notre identifiant fictif. Il ne constitue pas une preuve d’identité.",
@@ -98,12 +113,20 @@ desc:[
 warning:"Prototype public. Données fictives uniquement. Aucune vérification réelle ni identité officielle.",
 home:"Retour au site principal"
 },
+
 en:{
 name:"Demo User",
 country:"Country: France",
 status:"Unverified identity",
 demo:"Demonstration card",
-buttons:["👤 My identity","▦ My QR code","💼 Professional area","🏢 Business area","🛡 Security and privacy","🌐 IDENTERRA Connect"],
+buttons:[
+"👤 My identity",
+"▦ My QR code",
+"💼 Professional area",
+"🏢 Business area",
+"🛡 Security and privacy",
+"🌐 IDENTERRA Connect"
+],
 desc:[
 "Fictional IDENTERRA profile. ID: IT-DEMO-0001.",
 "Scan this QR code to read our fictional ID. It is not proof of identity.",
@@ -115,12 +138,20 @@ desc:[
 warning:"Public prototype. Fictional data only. No real verification or official identity.",
 home:"Back to main website"
 },
+
 es:{
 name:"Usuario Demo",
 country:"País: Francia",
 status:"Identidad no verificada",
 demo:"Tarjeta de demostración",
-buttons:["👤 Mi identidad","▦ Mi código QR","💼 Área profesional","🏢 Área empresarial","🛡 Seguridad y privacidad","🌐 IDENTERRA Connect"],
+buttons:[
+"👤 Mi identidad",
+"▦ Mi código QR",
+"💼 Área profesional",
+"🏢 Área empresarial",
+"🛡 Seguridad y privacidad",
+"🌐 IDENTERRA Connect"
+],
 desc:[
 "Perfil ficticio IDENTERRA. ID: IT-DEMO-0001.",
 "Escanea este código QR para leer nuestro ID ficticio. No es una prueba de identidad.",
@@ -132,136 +163,256 @@ desc:[
 warning:"Prototipo público. Solo datos ficticios. Sin verificación real ni identidad oficial.",
 home:"Volver al sitio principal"
 }
+
 };
 
-let active=-1;
+let active = -1;
+
+function el(id){
+return document.getElementById(id);
+}
+
 function current(){
-return languages[document.getElementById("language").value];
+return languages[el("language").value] || languages.fr;
 }
 
-function translate(){
-const t=current();
-document.getElementById("username").textContent=t.name;
-document.getElementById("country").textContent=t.country;
-document.getElementById("status").textContent=t.status;
-document.getElementById("demo").textContent=t.demo;
-document.getElementById("warning").textContent=t.warning;
-document.getElementById("home").textContent=t.home;
-document.documentElement.lang=document.getElementById("language").value;
-t.buttons.forEach((v,i)=>document.getElementById("b"+i).textContent=v);
-if(active>=0)show(active,false);
+function changeLanguage(){
+const t = current();
+
+el("username").textContent = t.name;
+el("country").textContent = t.country;
+el("status").textContent = t.status;
+el("demo").textContent = t.demo;
+el("warning").textContent = t.warning;
+el("home").textContent = t.home;
+
+document.documentElement.lang = el("language").value;
+
+t.buttons.forEach((value,i)=>{
+el("b"+i).textContent = value;
+});
+
+if(active >= 0){
+showPanel(active,false);
+}
 }
 
-function show(i,scroll=true){
-active=i;
-const t=current();
-const panel=document.getElementById("panel");
-panel.hidden=false;
-document.getElementById("panelTitle").textContent=t.buttons[i];
-document.getElementById("description").textContent=t.desc[i];
-const qr=document.getElementById("qr");
-qr.hidden=i!==1;
-if(i===1)drawQR();
-if(scroll)panel.scrollIntoView({behavior:"smooth"});
+function showPanel(i,scroll=true){
+active = i;
+
+const t = current();
+const panel = el("panel");
+
+panel.hidden = false;
+el("panelTitle").textContent = t.buttons[i];
+el("description").textContent = t.desc[i];
+
+el("qr").hidden = i !== 1;
+
+if(i === 1){
+drawQR();
+}
+
+if(scroll){
+panel.scrollIntoView({behavior:"smooth"});
+}
 }
 
 function drawQR(){
-const data="IT-DEMO-0001";
-const n=21;
-const m=Array.from({length:n},()=>Array(n).fill(null));
+
+const data = "IT-DEMO-0001";
+const n = 21;
+
+const m = Array.from(
+{length:n},
+()=>Array(n).fill(null)
+);
+
 function set(x,y,v){
-if(x>=0&&y>=0&&x<n&&y<n)m[y][x]=v;
+if(x>=0 && y>=0 && x<n && y<n){
+m[y][x]=v;
 }
+}
+
 function finder(x,y){
-for(let j=-1;j<=7;j++)
+for(let j=-1;j<=7;j++){
 for(let i=-1;i<=7;i++){
-let v=i>=0&&i<7&&j>=0&&j<7&&
-(i===0||i===6||j===0||j===6||
-(i>=2&&i<=4&&j>=2&&j<=4));
+
+let v=i>=0 && i<7 && j>=0 && j<7 &&
+(i===0 || i===6 || j===0 || j===6 ||
+(i>=2 && i<=4 && j>=2 && j<=4));
+
 set(x+i,y+j,v?1:0);
+
 }
 }
-finder(0,0);finder(14,0);finder(0,14);
+}
+
+finder(0,0);
+finder(14,0);
+finder(0,14);
+
 for(let i=8;i<13;i++){
 set(i,6,i%2===0?1:0);
 set(6,i,i%2===0?1:0);
 }
+
 const fmt=0x77c4;
+
 for(let i=0;i<15;i++){
+
 const b=(fmt>>i)&1;
+
 if(i<6)set(8,i,b);
 else if(i<8)set(8,i+1,b);
 else if(i===8)set(7,8,b);
 else set(14-i,8,b);
+
 if(i<8)set(n-1-i,8,b);
 else set(8,n-15+i,b);
+
 }
+
 set(8,n-8,1);
 
 let bits=[];
+
 function add(v,l){
-for(let i=l-1;i>=0;i--)bits.push((v>>i)&1);
+for(let i=l-1;i>=0;i--){
+bits.push((v>>i)&1);
 }
-add(4,4);add(data.length,8);
-for(const c of data)add(c.charCodeAt(0),8);
+}
+
+add(4,4);
+add(data.length,8);
+
+for(const c of data){
+add(c.charCodeAt(0),8);
+}
+
 add(0,4);
-while(bits.length%8)bits.push(0);
+
+while(bits.length%8){
+bits.push(0);
+}
+
 let bytes=[];
-for(let i=0;i<bits.length;i+=8)
-bytes.push(bits.slice(i,i+8).reduce((a,b)=>a*2+b,0));
+
+for(let i=0;i<bits.length;i+=8){
+bytes.push(
+bits.slice(i,i+8).reduce((a,b)=>a*2+b,0)
+);
+}
+
 let pad=0;
-while(bytes.length<19)bytes.push(pad++%2?17:236);
+
+while(bytes.length<19){
+bytes.push(pad++%2?17:236);
+}
 
 function mul(a,b){
+
 let r=0;
+
 while(b){
 if(b&1)r^=a;
 a<<=1;
 if(a&256)a^=285;
 b>>=1;
 }
+
 return r;
 }
+
 let g=[1],root=1;
+
 for(let i=0;i<7;i++){
+
 let p=Array(g.length+1).fill(0);
+
 g.forEach((v,j)=>{
 p[j]^=v;
 p[j+1]^=mul(v,root);
 });
+
 g=p;
 root=mul(root,2);
+
 }
+
 let rem=bytes.concat(Array(7).fill(0));
+
 for(let i=0;i<19;i++){
+
 let f=rem[i];
-for(let j=0;j<g.length;j++)
+
+for(let j=0;j<g.length;j++){
 rem[i+j]^=mul(g[j],f);
 }
+
+}
+
 bits=[];
+
 bytes.concat(rem.slice(19)).forEach(v=>add(v,8));
+
 let k=0,up=true;
+
 for(let x=n-1;x>0;x-=2){
+
 if(x===6)x--;
+
 for(let j=0;j<n;j++){
+
 let y=up?n-1-j:j;
+
 for(let d=0;d<2;d++){
+
 let xx=x-d;
+
 if(m[y][xx]===null){
 m[y][xx]=(bits[k++]||0)^((xx+y)%2===0?1:0);
 }
-}
-}
-up=!up;
-}
-let s='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="white"/>';
-for(let y=0;y<n;y++)
-for(let x=0;x<n;x++)
-if(m[y][x])s+='<rect x="'+(x+4)+'" y="'+(y+4)+'" width="1" height="1" fill="black"/>';
-document.getElementById("qr").innerHTML=s+"</svg>";
+
 }
 
-translate();
+}
+
+up=!up;
+
+}
+
+let s='<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 29 29" shape-rendering="crispEdges"><rect width="29" height="29" fill="white"/>';
+
+for(let y=0;y<n;y++){
+for(let x=0;x<n;x++){
+
+if(m[y][x]){
+s+='<rect x="'+(x+4)+'" y="'+(y+4)+'" width="1" height="1" fill="black"/>';
+}
+
+}
+}
+
+el("qr").innerHTML=s+"</svg>";
+
+}
+
+el("language").addEventListener(
+"change",
+changeLanguage
+);
+
+for(let i=0;i<6;i++){
+el("b"+i).addEventListener(
+"click",
+()=>showPanel(i)
+);
+}
+
+changeLanguage();
+
 </script>
+
 </body>
 </html>
