@@ -1,0 +1,682 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDENTERRA V4</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08182d;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;border-bottom:1px solid #d4af37}
+h1{color:#d4af37;letter-spacing:5px;margin:12px 0}
+.gold{color:#d4af37}
+main{max-width:650px;margin:auto;padding:20px}
+input,select{width:100%;background:#14263e;color:white;border:1px solid #806c3d;padding:15px;border-radius:10px;font-size:16px;margin:8px 0}
+header select{width:auto}
+button{width:100%;background:#14263e;border:1px solid #806c3d;color:white;padding:16px;border-radius:12px;margin:7px 0;font-size:16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+.primary{background:#d4af37;color:#08182d;font-weight:bold}
+.panel{background:#14263e;border:1px solid #806c3d;border-radius:15px;padding:20px;margin-top:20px}
+.identity{background:linear-gradient(135deg,#203b59,#0b192c);border:1px solid #d4af37;border-radius:22px;padding:24px;margin:20px 0}
+.avatar{font-size:45px}
+.number{color:#d4af37;overflow-wrap:anywhere;font-size:15px}
+.status{display:inline-block;background:#d4af3718;color:#e5c76a;padding:8px 12px;border-radius:20px;font-size:13px}
+#qr{background:white;padding:15px;width:fit-content;max-width:100%;margin:20px auto;border-radius:10px}
+#qr canvas{max-width:100%;height:auto}
+footer{text-align:center;color:#aab5c5;padding:30px;font-size:12px;line-height:1.8}
+a{color:#d4af37}
+label{display:block;margin-top:12px}
+#message{color:#e5c76a;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+
+</head>
+
+<body>
+
+<header>
+
+<svg width="75" height="85" viewBox="0 0 100 110" fill="none" stroke="#d4af37" stroke-width="3">
+<path d="M50 5 L92 20 V53 Q90 85 50 104 Q10 85 8 53 V20 Z"/>
+<circle cx="50" cy="50" r="29"/>
+<ellipse cx="50" cy="50" rx="13" ry="29"/>
+<path d="M21 50 H79 M27 35 H73 M27 65 H73"/>
+</svg>
+
+<h1>IDENTERRA</h1>
+<p class="gold">One Identity. One World.</p>
+
+<select id="language" aria-label="Language">
+<option value="fr">🇫🇷 Français</option>
+<option value="en">🇬🇧 English</option>
+<option value="es">🇪🇸 Español</option>
+</select>
+
+</header>
+
+<main>
+
+<p class="gold">GLOBAL DIGITAL ID — V4 BETA</p>
+
+<p id="message" role="status"></p>
+
+<section id="auth" class="panel">
+
+<h2 class="gold" id="authTitle"></h2>
+
+<p id="authInfo"></p>
+
+<form id="loginForm">
+
+<label id="emailLabel" for="email"></label>
+<input id="email" type="email" autocomplete="email" required>
+
+<label id="passwordLabel" for="password"></label>
+<input id="password" type="password" autocomplete="current-password" required>
+
+<button class="primary" type="submit" id="login"></button>
+
+</form>
+
+</section>
+
+<section id="setup" class="panel" hidden>
+
+<h2 class="gold" id="setupTitle"></h2>
+
+<form id="profileForm">
+
+<label id="nameLabel" for="name"></label>
+<input id="name" maxlength="100" required>
+
+<label id="countryLabel" for="country"></label>
+<input id="country" maxlength="100" required>
+
+<label id="typeLabel" for="accountType"></label>
+
+<select id="accountType">
+<option value="personal" id="personal"></option>
+<option value="professional" id="professional"></option>
+<option value="business" id="business"></option>
+</select>
+
+<button type="submit" class="primary" id="create"></button>
+
+</form>
+
+</section>
+
+<section id="dashboard" hidden>
+
+<div class="identity">
+
+<div class="gold">IDENTERRA GLOBAL PASS</div>
+
+<br>
+
+<div class="avatar">👤</div>
+
+<h2 id="displayName"></h2>
+
+<p class="number" id="displayID"></p>
+
+<p id="displayCountry"></p>
+
+<p id="displayType"></p>
+
+<span class="status" id="displayStatus"></span>
+
+<p id="betaLabel"></p>
+
+</div>
+
+<button id="b0"></button>
+<button id="b1"></button>
+<button id="b2"></button>
+<button id="b3"></button>
+<button id="b4"></button>
+<button id="b5"></button>
+
+<div id="panel" class="panel" hidden>
+
+<h2 class="gold" id="panelTitle"></h2>
+
+<p id="description"></p>
+
+<div id="qr" hidden>
+<canvas id="qrCanvas"></canvas>
+</div>
+
+</div>
+
+</section>
+
+<button id="logout" hidden></button>
+
+</main>
+
+<footer>
+
+IDENTERRA © 2026<br>
+One Identity. One World.
+
+<p id="warning"></p>
+
+<a href="index.html" id="home"></a>
+
+</footer>
+
+<script>
+"use strict";
+
+const SUPABASE_URL =
+"https://rkqpxyfqjiooascopbdr.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_V0F0dNTmjCyrFP_hKn2YBg_4SAh3PeB";
+
+const el=id=>document.getElementById(id);
+
+const languages={
+
+fr:{
+authTitle:"Connexion IDENTERRA",
+authInfo:"Version bêta privée. Connexion réservée aux comptes de test autorisés.",
+email:"Adresse e-mail",
+password:"Mot de passe",
+login:"Se connecter",
+setup:"Créer mon profil de test",
+name:"Nom fictif",
+country:"Pays",
+type:"Type de compte",
+personal:"Particulier",
+professional:"Professionnel",
+business:"Entreprise",
+create:"Créer mon IDENTERRA PASS",
+unverified:"Identité non vérifiée",
+pending:"Vérification en attente",
+verified:"Identité vérifiée",
+rejected:"Vérification refusée",
+beta:"Carte numérique de test",
+buttons:[
+"👤 Mon identité",
+"▦ Mon QR code",
+"💼 Espace professionnel",
+"🏢 Espace entreprise",
+"🛡 Sécurité et confidentialité",
+"🌐 IDENTERRA Connect"
+],
+desc:[
+"Votre identifiant individuel enregistré en ligne.",
+"Ce QR code contient votre identifiant IDENTERRA. Il ne constitue pas une preuve d’identité.",
+"Futur espace professionnel.",
+"Futur espace entreprise.",
+"Votre profil est associé à votre compte authentifié.",
+"Futur service de connexion aux plateformes partenaires."
+],
+logout:"Se déconnecter",
+warning:"Bêta privée. Utilisez uniquement des profils fictifs. Aucune identité officielle.",
+home:"Retour au site principal",
+loading:"Chargement...",
+error:"Une erreur est survenue.",
+loginError:"Connexion impossible. Vérifiez vos identifiants.",
+qrError:"Le QR code ne peut pas être affiché."
+},
+
+en:{
+authTitle:"IDENTERRA Login",
+authInfo:"Private beta. Authorized test accounts only.",
+email:"Email address",
+password:"Password",
+login:"Sign in",
+setup:"Create my test profile",
+name:"Fictional name",
+country:"Country",
+type:"Account type",
+personal:"Individual",
+professional:"Professional",
+business:"Business",
+create:"Create my IDENTERRA PASS",
+unverified:"Unverified identity",
+pending:"Verification pending",
+verified:"Verified identity",
+rejected:"Verification rejected",
+beta:"Test digital card",
+buttons:[
+"👤 My identity",
+"▦ My QR code",
+"💼 Professional area",
+"🏢 Business area",
+"🛡 Security and privacy",
+"🌐 IDENTERRA Connect"
+],
+desc:[
+"Your individual identifier stored online.",
+"This QR code contains your IDENTERRA identifier. It is not proof of identity.",
+"Future professional area.",
+"Future business area.",
+"Your profile is associated with your authenticated account.",
+"Future connection service for partner platforms."
+],
+logout:"Sign out",
+warning:"Private beta. Fictional profiles only. No official identity.",
+home:"Back to main website",
+loading:"Loading...",
+error:"An error occurred.",
+loginError:"Unable to sign in. Check your credentials.",
+qrError:"Unable to display the QR code."
+},
+
+es:{
+authTitle:"Acceso IDENTERRA",
+authInfo:"Beta privada. Solo cuentas de prueba autorizadas.",
+email:"Correo electrónico",
+password:"Contraseña",
+login:"Iniciar sesión",
+setup:"Crear mi perfil de prueba",
+name:"Nombre ficticio",
+country:"País",
+type:"Tipo de cuenta",
+personal:"Particular",
+professional:"Profesional",
+business:"Empresa",
+create:"Crear mi IDENTERRA PASS",
+unverified:"Identidad no verificada",
+pending:"Verificación pendiente",
+verified:"Identidad verificada",
+rejected:"Verificación rechazada",
+beta:"Tarjeta digital de prueba",
+buttons:[
+"👤 Mi identidad",
+"▦ Mi código QR",
+"💼 Área profesional",
+"🏢 Área empresarial",
+"🛡 Seguridad y privacidad",
+"🌐 IDENTERRA Connect"
+],
+desc:[
+"Tu identificador individual guardado en línea.",
+"Este código QR contiene tu identificador IDENTERRA. No es una prueba de identidad.",
+"Futura área profesional.",
+"Futura área empresarial.",
+"Tu perfil está asociado a tu cuenta autenticada.",
+"Futuro servicio de conexión con plataformas asociadas."
+],
+logout:"Cerrar sesión",
+warning:"Beta privada. Solo perfiles ficticios. Sin identidad oficial.",
+home:"Volver al sitio principal",
+loading:"Cargando...",
+error:"Se produjo un error.",
+loginError:"No se puede iniciar sesión. Comprueba tus credenciales.",
+qrError:"No se puede mostrar el código QR."
+}
+
+};
+
+let client=null;
+let user=null;
+let profile=null;
+let active=-1;
+let busy=false;
+
+function t(){
+return languages[el("language").value]||languages.fr;
+}
+
+function message(text){
+el("message").textContent=text||"";
+}
+
+function setBusy(value){
+busy=value;
+el("login").disabled=value;
+el("create").disabled=value;
+el("logout").disabled=value;
+}
+
+function changeLanguage(){
+
+const l=t();
+
+document.documentElement.lang=el("language").value;
+
+const fields={
+authTitle:"authTitle",
+authInfo:"authInfo",
+emailLabel:"email",
+passwordLabel:"password",
+login:"login",
+setupTitle:"setup",
+nameLabel:"name",
+countryLabel:"country",
+typeLabel:"type",
+personal:"personal",
+professional:"professional",
+business:"business",
+create:"create",
+betaLabel:"beta",
+logout:"logout",
+warning:"warning",
+home:"home"
+};
+
+Object.entries(fields).forEach(([id,key])=>{
+el(id).textContent=l[key];
+});
+
+l.buttons.forEach((value,i)=>{
+el("b"+i).textContent=value;
+});
+
+if(profile){
+renderProfile();
+if(active>=0)showPanel(active,false);
+}
+
+}
+
+function renderProfile(){
+
+if(!profile)return;
+
+el("displayName").textContent=profile.full_name;
+el("displayID").textContent=profile.identerra_id;
+el("displayCountry").textContent=profile.country;
+el("displayType").textContent=t()[profile.account_type];
+el("displayStatus").textContent=
+t()[profile.verification_status]||t().unverified;
+
+}
+
+function resetView(){
+
+user=null;
+profile=null;
+active=-1;
+
+el("auth").hidden=false;
+el("setup").hidden=true;
+el("dashboard").hidden=true;
+el("panel").hidden=true;
+el("logout").hidden=true;
+
+el("password").value="";
+el("displayName").textContent="";
+el("displayID").textContent="";
+el("displayCountry").textContent="";
+el("displayType").textContent="";
+el("displayStatus").textContent="";
+
+const canvas=el("qrCanvas");
+canvas.width=1;
+canvas.height=1;
+
+}
+
+async function loadProfile(){
+
+message(t().loading);
+
+el("auth").hidden=true;
+el("setup").hidden=true;
+el("dashboard").hidden=true;
+el("panel").hidden=true;
+el("logout").hidden=false;
+
+const result=await client
+.from("profiles")
+.select("*")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(result.error){
+message(t().error+" "+result.error.code);
+return;
+}
+
+profile=result.data;
+active=-1;
+
+if(!profile){
+el("setup").hidden=false;
+}else{
+el("dashboard").hidden=false;
+renderProfile();
+}
+
+message("");
+
+}
+
+el("loginForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+if(busy||!client)return;
+
+setBusy(true);
+message(t().loading);
+
+try{
+
+const result=await client.auth.signInWithPassword({
+email:el("email").value.trim(),
+password:el("password").value
+});
+
+el("password").value="";
+
+if(result.error){
+message(t().loginError);
+return;
+}
+
+user=result.data.user;
+
+await loadProfile();
+
+}catch(error){
+
+message(t().error);
+
+}finally{
+
+setBusy(false);
+
+}
+
+});
+
+el("profileForm").addEventListener("submit",async e=>{
+
+e.preventDefault();
+
+if(busy||!user)return;
+
+const name=el("name").value.trim();
+const country=el("country").value.trim();
+
+if(!name||!country)return;
+
+setBusy(true);
+message(t().loading);
+
+try{
+
+const result=await client
+.from("profiles")
+.insert({
+user_id:user.id,
+full_name:name,
+country:country,
+account_type:el("accountType").value
+});
+
+if(result.error){
+message(t().error+" "+result.error.code);
+return;
+}
+
+el("profileForm").reset();
+
+await loadProfile();
+
+}catch(error){
+
+message(t().error);
+
+}finally{
+
+setBusy(false);
+
+}
+
+});
+
+async function showPanel(i,scroll=true){
+
+if(!profile)return;
+
+active=i;
+
+el("panel").hidden=false;
+el("panelTitle").textContent=t().buttons[i];
+el("description").textContent=t().desc[i];
+el("qr").hidden=i!==1;
+
+if(i===0){
+el("description").textContent+=" "+profile.identerra_id;
+}
+
+if(i===1){
+
+try{
+
+if(typeof QRCode==="undefined"){
+throw new Error("QR unavailable");
+}
+
+await QRCode.toCanvas(
+el("qrCanvas"),
+profile.identerra_id,
+{
+width:240,
+margin:4,
+errorCorrectionLevel:"M"
+}
+);
+
+}catch(error){
+
+el("qr").hidden=true;
+message(t().qrError);
+
+}
+
+}
+
+if(scroll){
+el("panel").scrollIntoView({behavior:"smooth"});
+}
+
+}
+
+for(let i=0;i<6;i++){
+el("b"+i).addEventListener("click",()=>showPanel(i));
+}
+
+el("logout").addEventListener("click",async()=>{
+
+if(busy||!client)return;
+
+setBusy(true);
+
+try{
+
+const result=await client.auth.signOut();
+
+if(result.error){
+message(t().error);
+return;
+}
+
+resetView();
+message("");
+
+}catch(error){
+
+message(t().error);
+
+}finally{
+
+setBusy(false);
+
+}
+
+});
+
+el("language").addEventListener("change",changeLanguage);
+
+async function start(){
+
+changeLanguage();
+
+try{
+
+client=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:false
+}
+}
+);
+
+setBusy(true);
+
+const result=await client.auth.getUser();
+
+if(result.data.user&&!result.error){
+
+user=result.data.user;
+await loadProfile();
+
+}else{
+
+resetView();
+
+}
+
+client.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT"){
+resetView();
+}
+});
+
+}catch(error){
+
+message(t().error);
+
+}finally{
+
+setBusy(false);
+
+}
+
+}
+
+start();
+
+</script>
+
+</body>
+</html>
