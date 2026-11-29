@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -159,25 +159,28 @@ footer a{color:#d5b77b}
 <section>
 <h2 data-t="security">Security by design</h2>
 <div class="cards">
+
 <div class="card">
 <h3 data-t="face">Facial verification</h3>
 <p data-t="faceText">Planned identity verification with liveness detection.</p>
 </div>
+
 <div class="card">
 <h3 data-t="privacy">Privacy first</h3>
 <p data-t="privacyText">Your identity stays under your control. No sale of personal data.</p>
 </div>
+
 <div class="card">
 <h3 data-t="global">Global vision</h3>
 <p data-t="globalText">Designed for international adoption and interoperability.</p>
 </div>
+
 </div>
 </section>
 
 <section id="early-access" class="center">
 <h2 data-t="early">Global early access</h2>
-
-<p data-t="earlyText">Our international waiting list is now open. Join us to receive updates about the development and future launch of IDENTERRA.</p>
+<p data-t="earlyText">Our international waiting list is now open.</p>
 
 <a class="btn" href="https://tally.so/r/Z9aXjA" target="_blank" rel="noopener noreferrer" data-t="register">Join the waiting list</a>
 
@@ -197,8 +200,10 @@ const en={};
 document.querySelectorAll("[data-t]").forEach(el=>{
 en[el.dataset.t]=el.innerHTML;
 });
+
 const translations={
 en:en,
+
 fr:{
 headline:"Votre identité.<br>Sans frontières.",
 intro:"Un projet mondial d'identité numérique destiné aux particuliers, entreprises et plateformes.",
@@ -218,13 +223,14 @@ privacyText:"Votre identité reste sous votre contrôle. Aucune revente de donn�
 global:"Vision mondiale",
 globalText:"Conçu pour une adoption internationale et l'interopérabilité.",
 early:"Accès anticipé mondial",
-earlyText:"Notre liste d'attente internationale est désormais ouverte. Inscrivez-vous pour suivre le développement et le futur lancement d'IDENTERRA.",
+earlyText:"Notre liste d'attente internationale est maintenant ouverte.",
 register:"Rejoindre la liste d'attente",
 free:"Inscription gratuite. Aucun paiement ni engagement.",
 formLanguage:"Le formulaire d'inscription est actuellement disponible en anglais.",
 notice:"Ce site présente un projet en développement. Aucun paiement, aucune vérification d'identité ni collecte biométrique ne sont actuellement disponibles.",
 footer:"Marque provisoire — Projet indépendant — 2026"
 },
+
 es:{
 headline:"Tu identidad.<br>Sin fronteras.",
 intro:"Un proyecto global de identidad digital para personas, empresas y plataformas.",
@@ -244,7 +250,7 @@ privacyText:"Tu identidad bajo tu control. Sin venta de datos personales.",
 global:"Visión global",
 globalText:"Diseñado para la adopción internacional y la interoperabilidad.",
 early:"Acceso anticipado global",
-earlyText:"Nuestra lista de espera internacional ya está abierta. Regístrate para recibir novedades sobre el desarrollo y el futuro lanzamiento de IDENTERRA.",
+earlyText:"Nuestra lista de espera internacional ya está abierta.",
 register:"Unirse a la lista de espera",
 free:"Registro gratuito. Sin pago ni compromiso.",
 formLanguage:"El formulario de registro está disponible actualmente en inglés.",
@@ -252,6 +258,7 @@ notice:"Proyecto en desarrollo. Actualmente no se realizan pagos, verificaciones
 footer:"Marca provisional — Proyecto independiente — 2026"
 }
 };
+
 function changeLanguage(lang){
 document.documentElement.lang=lang;
 document.querySelectorAll("[data-t]").forEach(el=>{
@@ -259,5 +266,6 @@ el.innerHTML=translations[lang][el.dataset.t]||en[el.dataset.t];
 });
 }
 </script>
+
 </body>
 </html>
