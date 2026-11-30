@@ -1,0 +1,967 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDENTERRA ADMIN</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:linear-gradient(145deg,#060d1b,#142640);
+color:white;
+font-family:Arial,sans-serif;
+}
+main{
+max-width:650px;
+margin:auto;
+padding:20px;
+}
+header{
+text-align:center;
+margin:30px 0;
+}
+h1{
+color:#d4af37;
+letter-spacing:5px;
+font-size:30px;
+}
+h2,h3{color:#d4af37}
+.subtitle{
+color:#aab8cd;
+font-size:13px;
+line-height:1.6;
+}
+.gold{color:#d4af37}
+.green{color:#4ade80}
+.panel{
+background:#101d31;
+border:1px solid #66572e;
+border-radius:18px;
+padding:20px;
+margin:18px 0;
+}
+input,button,select{
+width:100%;
+padding:14px;
+margin:7px 0;
+border-radius:10px;
+font-size:16px;
+}
+input,select{
+background:#081322;
+border:1px solid #40516a;
+color:white;
+}
+button{
+background:linear-gradient(135deg,#e9cf79,#b68b2b);
+color:#07111e;
+border:0;
+font-weight:bold;
+cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{
+background:transparent;
+color:#d4af37;
+border:1px solid #d4af37;
+}
+.accept{
+background:#166534;
+color:white;
+}
+.reject{
+background:#991b1b;
+color:white;
+}
+.stats{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+.stat{
+background:#101d31;
+border:1px solid #66572e;
+border-radius:14px;
+padding:18px;
+}
+.number{
+font-size:30px;
+font-weight:bold;
+margin-bottom:8px;
+}
+.request{
+background:#142640;
+border:1px solid #40516a;
+border-radius:12px;
+padding:16px;
+margin:12px 0;
+overflow-wrap:anywhere;
+}
+.actions{
+display:flex;
+gap:10px;
+}
+.notice{
+background:#081322;
+border-left:3px solid #d4af37;
+padding:14px;
+font-size:13px;
+line-height:1.7;
+}
+#qrImage{
+display:block;
+width:220px;
+max-width:100%;
+margin:18px auto;
+background:white;
+padding:10px;
+border-radius:10px;
+}
+#secret{
+overflow-wrap:anywhere;
+background:#081322;
+padding:12px;
+font-family:monospace;
+user-select:all;
+}
+#message{
+white-space:pre-wrap;
+overflow-wrap:anywhere;
+font-size:14px;
+line-height:1.6;
+}
+footer{
+text-align:center;
+color:#93a4bb;
+font-size:12px;
+line-height:1.8;
+padding:25px 0;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<h1>IDENTERRA</h1>
+<p class="gold">ADMIN CONTROL CENTER</p>
+<p class="subtitle">PRIVATE ADMIN — V1</p>
+</header>
+
+<section id="loginPanel" class="panel">
+<h2>Connexion administrateur</h2>
+
+<p class="subtitle">
+Accès réservé aux administrateurs autorisés.
+</p>
+
+<input id="email" type="email"
+autocomplete="email"
+placeholder="Adresse e-mail">
+
+<input id="password" type="password"
+autocomplete="current-password"
+placeholder="Mot de passe">
+
+<button onclick="login()">
+Connexion sécurisée
+</button>
+</section>
+
+<section id="mfaPanel" class="panel" hidden>
+
+<h2>Double authentification</h2>
+
+<div id="setupPanel" hidden>
+
+<p>
+Configure une application Authenticator
+pour sécuriser ton compte.
+</p>
+
+<img id="qrImage"
+alt="QR code de configuration MFA"
+hidden>
+
+<p class="subtitle">
+Si tu utilises le même téléphone,
+ajoute manuellement cette clé dans
+ton application Authenticator.
+</p>
+
+<div id="secret"></div>
+
+<button class="secondary"
+onclick="copySecret()">
+Copier la clé de configuration
+</button>
+
+<div class="notice">
+Ne partage jamais cette clé ni le QR code.
+Ne les envoie pas par capture d'écran.
+</div>
+
+</div>
+
+<p>Saisis le code à 6 chiffres de ton application.</p>
+
+<input id="mfaCode"
+type="text"
+inputmode="numeric"
+autocomplete="one-time-code"
+maxlength="6"
+placeholder="Code à 6 chiffres">
+
+<button onclick="verifyMFA()">
+Valider la double authentification
+</button>
+
+</section>
+
+<section id="dashboard" hidden>
+
+<div class="panel">
+<h2 class="green">
+Session administrateur sécurisée
+</h2>
+
+<p id="adminEmail" class="subtitle"></p>
+
+<div class="notice">
+Bêta privée : toutes les décisions
+de vérification sont expérimentales.
+Aucune identité réelle n'est certifiée.
+</div>
+</div>
+
+<div class="stats">
+
+<div class="stat">
+<div id="total" class="number gold">0</div>
+Demandes
+</div>
+
+<div class="stat">
+<div id="pending" class="number"
+style="color:#f4c95d">0</div>
+En attente
+</div>
+
+<div class="stat">
+<div id="verified" class="number green">0</div>
+Validées
+</div>
+
+<div class="stat">
+<div id="rejected" class="number"
+style="color:#f87171">0</div>
+Refusées
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Demandes de vérification</h2>
+
+<select id="filter" onchange="renderRequests()">
+<option value="all">Toutes les demandes</option>
+<option value="pending">En attente</option>
+<option value="verified">Validées — Simulation</option>
+<option value="rejected">Refusées</option>
+</select>
+
+<button class="secondary"
+onclick="refreshRequests()">
+Actualiser les demandes
+</button>
+
+<div id="requestsList"></div>
+
+</div>
+
+</section>
+
+<button id="logoutButton"
+class="secondary"
+onclick="logout()" hidden>
+Déconnexion sécurisée
+</button>
+
+<p id="message" role="status"
+aria-live="polite"></p>
+
+<footer>
+IDENTERRA © 2026<br>
+Global Digital Identity<br>
+Private Administration
+</footer>
+
+</main>
+
+<script>
+
+const SUPABASE_URL =
+"https://rkqpxyfqjiooascopbdr.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_V0F0dNTmjCyrFP_hKn2YBg_4SAh3PeB";
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+auth:{
+storageKey:"identerra-admin-session",
+persistSession:false,
+autoRefreshToken:true,
+detectSessionInUrl:false
+}
+}
+);
+
+const $ = id => document.getElementById(id);
+
+let requests = [];
+let factorId = null;
+let busy = false;
+
+function message(value){
+$("message").textContent=value||"";
+}
+
+function show(panel){
+
+["loginPanel","mfaPanel","dashboard"]
+.forEach(id=>{
+$(id).hidden=id!==panel;
+});
+
+$("logoutButton").hidden=
+panel==="loginPanel";
+
+}
+
+function clearSecrets(){
+
+$("secret").textContent="";
+$("qrImage").removeAttribute("src");
+$("qrImage").hidden=true;
+$("setupPanel").hidden=true;
+$("mfaCode").value="";
+factorId=null;
+
+}
+
+function clearDashboard(){
+
+requests=[];
+
+$("requestsList").replaceChildren();
+$("adminEmail").textContent="";
+
+["total","pending","verified","rejected"]
+.forEach(id=>{
+$(id).textContent="0";
+});
+
+}
+
+async function action(fn){
+
+if(busy)return;
+
+busy=true;
+message("");
+
+document.querySelectorAll("button")
+.forEach(b=>b.disabled=true);
+
+try{
+
+await fn();
+
+}catch(error){
+
+message(
+"Opération impossible. Vérifie ta connexion, "+
+"tes autorisations ou ton code MFA."
+);
+
+}finally{
+
+busy=false;
+
+document.querySelectorAll("button")
+.forEach(b=>b.disabled=false);
+
+}
+
+}
+
+async function login(){
+
+await action(async()=>{
+
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email||!password){
+
+message("Complète les deux champs.");
+return;
+
+}
+
+const {error}=await db.auth.signInWithPassword({
+email,password
+});
+
+$("password").value="";
+
+if(error)throw error;
+
+try{
+
+await checkAccess();
+
+}catch(error){
+
+await db.auth.signOut({scope:"local"});
+clearSecrets();
+clearDashboard();
+show("loginPanel");
+throw error;
+
+}
+
+});
+
+}
+
+async function checkAccess(){
+
+const {data:isAdmin,error}=await db.rpc(
+"identerra_is_admin"
+);
+
+if(error)throw error;
+
+if(isAdmin!==true){
+
+await db.auth.signOut({scope:"local"});
+
+clearSecrets();
+clearDashboard();
+
+show("loginPanel");
+
+message("Accès administrateur refusé.");
+
+return;
+
+}
+
+const {data:level,error:levelError}=
+await db.auth.mfa.getAuthenticatorAssuranceLevel();
+
+if(levelError)throw levelError;
+
+if(level.currentLevel==="aal2"){
+
+await openDashboard();
+
+}else{
+
+await prepareMFA();
+
+}
+
+}
+
+async function prepareMFA(){
+
+clearSecrets();
+clearDashboard();
+
+const {data,error}=
+await db.auth.mfa.listFactors();
+
+if(error)throw error;
+
+const verifiedFactor=(data.totp||[])
+.find(f=>f.status==="verified");
+
+if(verifiedFactor){
+
+factorId=verifiedFactor.id;
+
+show("mfaPanel");
+
+return;
+
+}
+
+const unfinished=(data.all||[])
+.filter(f=>
+f.factor_type==="totp" &&
+f.status==="unverified"
+);
+
+for(const factor of unfinished){
+
+const {error:removeError}=
+await db.auth.mfa.unenroll({
+factorId:factor.id
+});
+
+if(removeError)throw removeError;
+
+}
+
+const {data:factor,error:enrollError}=
+await db.auth.mfa.enroll({
+
+factorType:"totp",
+friendlyName:"IDENTERRA ADMIN",
+issuer:"IDENTERRA"
+
+});
+
+if(enrollError)throw enrollError;
+
+factorId=factor.id;
+
+$("qrImage").src=factor.totp.qr_code;
+$("qrImage").hidden=false;
+
+$("secret").textContent=factor.totp.secret;
+
+$("setupPanel").hidden=false;
+
+show("mfaPanel");
+
+}
+
+async function copySecret(){
+
+const secret=$("secret").textContent;
+
+if(!secret)return;
+
+try{
+
+await navigator.clipboard.writeText(secret);
+
+message(
+"Clé copiée. Ajoute-la dans Authenticator."
+);
+
+}catch(error){
+
+message(
+"Sélectionne et copie manuellement la clé."
+);
+
+}
+
+}
+
+async function verifyMFA(){
+
+await action(async()=>{
+
+const code=$("mfaCode").value.trim();
+
+if(!/^\d{6}$/.test(code)||!factorId){
+
+message("Saisis un code valide à 6 chiffres.");
+
+return;
+
+}
+
+const {data:challenge,error:challengeError}=
+await db.auth.mfa.challenge({
+factorId
+});
+
+if(challengeError)throw challengeError;
+
+const {error:verifyError}=
+await db.auth.mfa.verify({
+
+factorId,
+challengeId:challenge.id,
+code
+
+});
+
+$("mfaCode").value="";
+
+if(verifyError){
+
+message("Code incorrect ou expiré. Réessaie.");
+
+return;
+
+}
+
+clearSecrets();
+
+await openDashboard();
+
+});
+
+}
+
+async function openDashboard(){
+
+const {data:secure,error}=
+await db.rpc("identerra_admin_secure");
+
+if(error||secure!==true){
+
+clearDashboard();
+
+await db.auth.signOut({scope:"local"});
+
+show("loginPanel");
+
+message("Session administrateur non autorisée.");
+
+return;
+
+}
+
+const {data:{user},error:userError}=
+await db.auth.getUser();
+
+if(userError||!user)throw new Error();
+
+$("adminEmail").textContent=user.email||"";
+
+await loadRequests();
+
+show("dashboard");
+
+}
+
+async function loadRequests(){
+
+const {data,error}=await db.rpc(
+"identerra_admin_requests"
+);
+
+if(error){
+
+clearDashboard();
+
+if(error.code==="42501"){
+
+await db.auth.signOut({scope:"local"});
+clearSecrets();
+show("loginPanel");
+
+}
+
+throw error;
+
+}
+
+requests=Array.isArray(data)?data:[];
+
+renderStats();
+renderRequests();
+
+}
+
+async function refreshRequests(){
+
+await action(async()=>{
+
+await loadRequests();
+
+message("Demandes actualisées.");
+
+});
+
+}
+
+function renderStats(){
+
+$("total").textContent=requests.length;
+
+["pending","verified","rejected"]
+.forEach(status=>{
+
+$(status).textContent=requests.filter(
+r=>r.status===status
+).length;
+
+});
+
+}
+
+function statusLabel(status){
+
+const labels={
+
+pending:"En attente",
+verified:"Vérifié — Simulation",
+rejected:"Refusé"
+
+};
+
+return labels[status]||status;
+
+}
+
+function statusColor(status){
+
+const colors={
+
+pending:"#f4c95d",
+verified:"#4ade80",
+rejected:"#f87171"
+
+};
+
+return colors[status]||"#ffffff";
+
+}
+
+function addText(parent,text,className){
+
+const p=document.createElement("p");
+
+p.textContent=text;
+
+if(className)p.className=className;
+
+parent.appendChild(p);
+
+return p;
+
+}
+
+function renderRequests(){
+
+const container=$("requestsList");
+
+container.replaceChildren();
+
+const filter=$("filter").value;
+
+const filtered=requests.filter(r=>
+filter==="all"||r.status===filter
+);
+
+if(!filtered.length){
+
+addText(
+container,
+"Aucune demande dans cette catégorie.",
+"subtitle"
+);
+
+return;
+
+}
+
+filtered.forEach(r=>{
+
+const card=document.createElement("div");
+
+card.className="request";
+
+const name=document.createElement("h3");
+
+name.textContent=r.full_name||"Profil";
+
+card.appendChild(name);
+
+addText(card,r.country||"");
+
+addText(
+card,
+r.identerra_id||"",
+"subtitle"
+);
+
+const status=addText(
+card,statusLabel(r.status)
+);
+
+status.style.color=statusColor(r.status);
+status.style.fontWeight="bold";
+
+if(r.created_at){
+
+addText(
+card,
+"Demande : "+
+new Date(r.created_at).toLocaleString("fr-FR"),
+"subtitle"
+);
+
+}
+
+if(r.reviewed_at){
+
+addText(
+card,
+"Décision : "+
+new Date(r.reviewed_at).toLocaleString("fr-FR"),
+"subtitle"
+);
+
+}
+
+if(r.status==="pending"){
+
+const actions=document.createElement("div");
+
+actions.className="actions";
+
+const accept=document.createElement("button");
+
+accept.className="accept";
+accept.textContent="Accepter";
+accept.disabled=busy;
+
+accept.onclick=()=>review(
+r.request_id,"verified"
+);
+
+const reject=document.createElement("button");
+
+reject.className="reject";
+reject.textContent="Refuser";
+reject.disabled=busy;
+
+reject.onclick=()=>review(
+r.request_id,"rejected"
+);
+
+actions.append(accept,reject);
+
+card.appendChild(actions);
+
+}
+
+container.appendChild(card);
+
+});
+
+}
+
+async function review(requestId,decision){
+
+if(busy)return;
+
+const label=decision==="verified"?
+"accepter":"refuser";
+
+if(!window.confirm(
+"Confirmer : "+label+
+" cette demande expérimentale ?"
+))return;
+
+await action(async()=>{
+
+const {data,error}=await db.rpc(
+
+"identerra_admin_review",
+
+{
+p_request_id:requestId,
+p_decision:decision
+}
+
+);
+
+if(error){
+
+if(error.code==="42501"){
+
+clearDashboard();
+clearSecrets();
+
+await db.auth.signOut({scope:"local"});
+
+show("loginPanel");
+
+}
+
+throw error;
+
+}
+
+if(!data||data.success!==true){
+
+throw new Error();
+
+}
+
+await loadRequests();
+
+message(
+"Décision enregistrée avec succès."
+);
+
+});
+
+}
+
+async function logout(){
+
+await action(async()=>{
+
+clearSecrets();
+clearDashboard();
+
+const {error}=await db.auth.signOut({
+scope:"local"
+});
+
+$("password").value="";
+$("email").value="";
+
+show("loginPanel");
+
+if(error)throw error;
+
+message("Session administrateur fermée.");
+
+});
+
+}
+
+db.auth.onAuthStateChange((event)=>{
+
+if(event==="SIGNED_OUT"){
+
+clearSecrets();
+clearDashboard();
+
+show("loginPanel");
+
+}
+
+});
+
+show("loginPanel");
+
+</script>
+
+</body>
+</html>
