@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IDENTERRA V5</title>
+<title>IDENTERRA V5.1</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
@@ -80,8 +80,13 @@ overflow-wrap:anywhere;
 background:white;
 padding:12px;
 width:fit-content;
+max-width:100%;
 margin:20px auto;
 border-radius:8px;
+}
+#qr img,#qr canvas{
+max-width:100%;
+height:auto;
 }
 #message{
 font-size:14px;
@@ -104,7 +109,7 @@ line-height:1.8;
 <header>
 <h1>IDENTERRA</h1>
 <p class="subtitle">GLOBAL DIGITAL IDENTITY</p>
-<p class="gold">V5 — PRIVATE BETA</p>
+<p class="gold">V5.1 — PRIVATE BETA</p>
 </header>
 
 <div class="languages">
@@ -115,6 +120,10 @@ line-height:1.8;
 
 <section id="auth" class="panel">
 <h2 data-t="welcome">Bienvenue</h2>
+
+<p class="subtitle" data-t="privateBeta">
+Inscriptions réservées aux testeurs autorisés.
+</p>
 
 <input id="email" type="email"
 autocomplete="email"
@@ -129,7 +138,7 @@ Se connecter
 </button>
 
 <button id="signupButton" class="secondary"
-onclick="signup()" data-t="signup" hidden>
+onclick="signup()" data-t="signup">
 Créer un compte
 </button>
 
@@ -217,7 +226,7 @@ Déconnexion
 <footer>
 IDENTERRA © 2026<br>
 Global Digital Identity<br>
-Private Beta — V5
+Private Beta — V5.1
 </footer>
 
 </main>
@@ -232,7 +241,7 @@ const SUPABASE_KEY =
 const REDIRECT_URL =
 "https://teddy09200-blip.github.io/identerra/app-v5.html";
 
-const SIGNUP_ENABLED = false;
+const SIGNUP_ENABLED = true;
 
 const db = window.supabase.createClient(
 SUPABASE_URL,
@@ -245,10 +254,12 @@ let lang = "fr";
 let currentProfile = null;
 let recovering = false;
 let busy = false;
+let authGeneration = 0;
 
 const translations = {
 fr:{
 welcome:"Bienvenue",
+privateBeta:"Inscriptions réservées aux testeurs autorisés.",
 email:"Adresse e-mail",
 password:"Mot de passe",
 login:"Se connecter",
@@ -275,13 +286,16 @@ notOfficial:"Profil numérique expérimental. Ne constitue pas une pièce d'iden
 required:"Veuillez compléter les champs.",
 weak:"Utilisez au moins 12 caractères.",
 sent:"Si votre demande est éligible, consultez votre boîte e-mail.",
+signupSent:"Consultez votre boîte e-mail pour confirmer votre inscription.",
 saved:"Mot de passe enregistré.",
 error:"Opération impossible. Vérifiez vos informations et réessayez.",
 closed:"Les inscriptions sont actuellement fermées.",
+restricted:"Inscription réservée aux testeurs autorisés.",
 qrError:"QR code indisponible."
 },
 en:{
 welcome:"Welcome",
+privateBeta:"Registration restricted to authorized testers.",
 email:"Email address",
 password:"Password",
 login:"Sign in",
@@ -308,13 +322,16 @@ notOfficial:"Experimental digital profile. Not an official identity document.",
 required:"Please complete the fields.",
 weak:"Use at least 12 characters.",
 sent:"If your request is eligible, check your email.",
+signupSent:"Check your email to confirm your registration.",
 saved:"Password saved.",
 error:"Operation failed. Check your information and try again.",
 closed:"Registration is currently closed.",
+restricted:"Registration restricted to authorized testers.",
 qrError:"QR code unavailable."
 },
 es:{
 welcome:"Bienvenido",
+privateBeta:"Registro reservado a usuarios autorizados.",
 email:"Correo electrónico",
 password:"Contraseña",
 login:"Iniciar sesión",
@@ -341,9 +358,11 @@ notOfficial:"Perfil digital experimental. No es un documento oficial de identida
 required:"Complete los campos.",
 weak:"Utilice al menos 12 caracteres.",
 sent:"Si su solicitud es válida, consulte su correo.",
+signupSent:"Consulte su correo para confirmar el registro.",
 saved:"Contraseña guardada.",
 error:"Operación fallida. Compruebe sus datos e inténtelo de nuevo.",
 closed:"El registro está cerrado.",
+restricted:"Registro reservado a usuarios autorizados.",
 qrError:"Código QR no disponible."
 }
 };
@@ -368,9 +387,13 @@ if(currentProfile){
 $("displayType").textContent=t(currentProfile.account_type);
 $("displayStatus").textContent=t(currentProfile.verification_status);
 }
+
+const key=$("message").dataset.key;
+if(key)message(key);
 }
 
 function message(key){
+$("message").dataset.key=key||"";
 $("message").textContent=key?t(key):"";
 }
 
@@ -379,6 +402,16 @@ function show(section){
 $(id).hidden=id!==section;
 });
 $("logoutButton").hidden=section==="auth";
+}
+
+function clearProfile(){
+currentProfile=null;
+$("qr").replaceChildren();
+
+["displayName","displayCountry","displayType",
+"displayId","displayStatus"].forEach(id=>{
+$(id).textContent="";
+});
 }
 
 async function action(fn){
@@ -423,7 +456,7 @@ message("closed");
 return;
 }
 
-const email=$("email").value.trim();
+const email=$("email").value.trim().toLowerCase();
 const password=$("password").value;
 
 if(!email||!password){
@@ -444,10 +477,22 @@ emailRedirectTo:REDIRECT_URL
 }
 });
 
-if(error)throw error;
+if(error){
+if(error.status===403){
+message("restricted");
+return;
+}
+
+if(error.code==="signup_disabled"){
+message("closed");
+return;
+}
+
+throw error;
+}
 
 $("password").value="";
-message("sent");
+message("signupSent");
 });
 }
 
@@ -486,22 +531,26 @@ password
 if(error)throw error;
 
 $("newPassword").value="";
-recovering=false;
 
-await db.auth.signOut();
+const {error:logoutError}=await db.auth.signOut();
+if(logoutError)throw logoutError;
+
+recovering=false;
+clearProfile();
 show("auth");
 message("saved");
 });
 }
 
-async function loadProfile(){
+async function loadProfile(generation=authGeneration){
 if(recovering)return;
 
 const {data:{user},error:authError}=await db.auth.getUser();
 
+if(generation!==authGeneration||recovering)return;
+
 if(authError||!user){
-currentProfile=null;
-$("qr").replaceChildren();
+clearProfile();
 show("auth");
 return;
 }
@@ -512,12 +561,17 @@ const {data,error}=await db
 .eq("user_id",user.id)
 .maybeSingle();
 
+if(generation!==authGeneration||recovering)return;
+
 if(error){
+clearProfile();
+show("auth");
 message("error");
 return;
 }
 
 if(!data){
+clearProfile();
 show("profileForm");
 return;
 }
@@ -561,6 +615,16 @@ $("displayType").textContent=t(profile.account_type);
 $("displayId").textContent=profile.identerra_id;
 $("displayStatus").textContent=t(profile.verification_status);
 
+const colors={
+unverified:"#ffffff",
+pending:"#f4c95d",
+verified:"#4ade80",
+rejected:"#f87171"
+};
+
+$("displayStatus").style.color=
+colors[profile.verification_status]||"#ffffff";
+
 $("qr").replaceChildren();
 
 try{
@@ -583,15 +647,10 @@ const {error}=await db.auth.signOut();
 if(error)throw error;
 
 recovering=false;
-currentProfile=null;
-$("qr").replaceChildren();
-
-["displayName","displayCountry","displayType",
-"displayId","displayStatus"].forEach(id=>{
-$(id).textContent="";
-});
+clearProfile();
 
 $("password").value="";
+$("newPassword").value="";
 $("fullName").value="";
 $("country").value="";
 show("auth");
@@ -601,23 +660,28 @@ show("auth");
 $("signupButton").hidden=!SIGNUP_ENABLED;
 
 db.auth.onAuthStateChange((event,session)=>{
+
 if(event==="PASSWORD_RECOVERY"){
+authGeneration++;
 recovering=true;
+clearProfile();
 show("recovery");
 return;
 }
 
 if(event==="SIGNED_OUT"){
+authGeneration++;
 recovering=false;
-currentProfile=null;
-$("qr").replaceChildren();
+clearProfile();
 show("auth");
 return;
 }
 
 if(session&&!recovering){
+const generation=++authGeneration;
+
 setTimeout(()=>{
-loadProfile().catch(()=>message("error"));
+loadProfile(generation).catch(()=>message("error"));
 },0);
 }
 });
