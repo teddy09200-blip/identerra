@@ -1,0 +1,629 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDENTERRA V5</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+min-height:100vh;
+background:linear-gradient(145deg,#060d1b,#142640);
+color:#fff;
+font-family:Arial,sans-serif;
+}
+main{
+max-width:460px;
+margin:auto;
+padding:24px;
+}
+header{text-align:center;margin:25px 0}
+h1{
+color:#d4af37;
+letter-spacing:5px;
+font-size:30px;
+}
+h2{font-size:21px;color:#d4af37}
+.subtitle{color:#aab8cd;font-size:13px}
+.panel{
+background:#101d31;
+border:1px solid #66572e;
+border-radius:20px;
+padding:22px;
+margin:20px 0;
+}
+input,select,button{
+width:100%;
+padding:14px;
+margin:7px 0;
+border-radius:10px;
+font-size:16px;
+}
+input,select{
+background:#081322;
+border:1px solid #40516a;
+color:white;
+}
+button{
+background:linear-gradient(135deg,#e9cf79,#b68b2b);
+color:#07111e;
+border:0;
+font-weight:bold;
+cursor:pointer;
+}
+button:disabled{opacity:.5}
+.secondary{
+background:transparent;
+color:#d4af37;
+border:1px solid #d4af37;
+}
+.languages{
+display:flex;
+gap:8px;
+}
+.languages button{font-size:12px;padding:8px}
+.identity{
+background:linear-gradient(145deg,#172e4a,#081322);
+border:1px solid #d4af37;
+border-radius:16px;
+padding:20px;
+overflow-wrap:anywhere;
+}
+.gold{color:#d4af37}
+#qr{
+background:white;
+padding:12px;
+width:fit-content;
+margin:20px auto;
+border-radius:8px;
+}
+#message{
+font-size:14px;
+line-height:1.5;
+overflow-wrap:anywhere;
+}
+footer{
+text-align:center;
+color:#93a4bb;
+font-size:11px;
+line-height:1.8;
+}
+[hidden]{display:none!important}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<h1>IDENTERRA</h1>
+<p class="subtitle">GLOBAL DIGITAL IDENTITY</p>
+<p class="gold">V5 — PRIVATE BETA</p>
+</header>
+
+<div class="languages">
+<button class="secondary" onclick="language('fr')">FR</button>
+<button class="secondary" onclick="language('en')">EN</button>
+<button class="secondary" onclick="language('es')">ES</button>
+</div>
+
+<section id="auth" class="panel">
+<h2 data-t="welcome">Bienvenue</h2>
+
+<input id="email" type="email"
+autocomplete="email"
+data-p="email" placeholder="Adresse e-mail">
+
+<input id="password" type="password"
+autocomplete="current-password"
+data-p="password" placeholder="Mot de passe">
+
+<button onclick="login()" data-t="login">
+Se connecter
+</button>
+
+<button id="signupButton" class="secondary"
+onclick="signup()" data-t="signup" hidden>
+Créer un compte
+</button>
+
+<button class="secondary" onclick="forgot()"
+data-t="forgot">
+Mot de passe oublié
+</button>
+</section>
+
+<section id="recovery" class="panel" hidden>
+<h2 data-t="newPassword">Nouveau mot de passe</h2>
+
+<input id="newPassword" type="password"
+autocomplete="new-password"
+data-p="newPassword"
+placeholder="Nouveau mot de passe">
+
+<button onclick="changePassword()" data-t="save">
+Enregistrer
+</button>
+</section>
+
+<section id="profileForm" class="panel" hidden>
+<h2 data-t="createProfile">Créer mon profil</h2>
+
+<p data-t="demo">
+Utilisez uniquement des informations fictives.
+</p>
+
+<input id="fullName" maxlength="100"
+data-p="name" placeholder="Nom fictif">
+
+<input id="country" maxlength="100"
+data-p="country" placeholder="Pays">
+
+<select id="accountType">
+<option value="personal" data-t="personal">
+Personnel
+</option>
+<option value="professional" data-t="professional">
+Professionnel
+</option>
+<option value="business" data-t="business">
+Entreprise
+</option>
+</select>
+
+<button onclick="createProfile()" data-t="create">
+Créer mon identité numérique
+</button>
+</section>
+
+<section id="dashboard" class="panel" hidden>
+<h2 data-t="myIdentity">Mon identité numérique</h2>
+
+<div class="identity">
+<h3 class="gold">IDENTERRA</h3>
+
+<p id="displayName"></p>
+<p id="displayCountry"></p>
+<p id="displayType"></p>
+
+<p class="gold">IDENTERRA ID</p>
+<p id="displayId"></p>
+
+<p data-t="status">Statut de vérification</p>
+<strong id="displayStatus"></strong>
+
+<div id="qr"></div>
+
+<p class="subtitle" data-t="notOfficial">
+Profil numérique expérimental.
+Ne constitue pas une pièce d'identité officielle.
+</p>
+</div>
+</section>
+
+<button id="logoutButton" class="secondary"
+onclick="logout()" data-t="logout" hidden>
+Déconnexion
+</button>
+
+<p id="message" role="status" aria-live="polite"></p>
+
+<footer>
+IDENTERRA © 2026<br>
+Global Digital Identity<br>
+Private Beta — V5
+</footer>
+
+</main>
+
+<script>
+const SUPABASE_URL =
+"https://rkqpxyfqjiooascopbdr.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_V0F0dNTmjCyrFP_hKn2YBg_4SAh3PeB";
+
+const REDIRECT_URL =
+"https://teddy09200-blip.github.io/identerra/app-v5.html";
+
+const SIGNUP_ENABLED = false;
+
+const db = window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let lang = "fr";
+let currentProfile = null;
+let recovering = false;
+let busy = false;
+
+const translations = {
+fr:{
+welcome:"Bienvenue",
+email:"Adresse e-mail",
+password:"Mot de passe",
+login:"Se connecter",
+signup:"Créer un compte",
+forgot:"Mot de passe oublié",
+newPassword:"Nouveau mot de passe",
+save:"Enregistrer",
+createProfile:"Créer mon profil",
+demo:"Utilisez uniquement des informations fictives.",
+name:"Nom fictif",
+country:"Pays",
+personal:"Personnel",
+professional:"Professionnel",
+business:"Entreprise",
+create:"Créer mon identité numérique",
+myIdentity:"Mon identité numérique",
+status:"Statut de vérification",
+unverified:"Non vérifié",
+pending:"En attente",
+verified:"Vérifié",
+rejected:"Refusé",
+logout:"Déconnexion",
+notOfficial:"Profil numérique expérimental. Ne constitue pas une pièce d'identité officielle.",
+required:"Veuillez compléter les champs.",
+weak:"Utilisez au moins 12 caractères.",
+sent:"Si votre demande est éligible, consultez votre boîte e-mail.",
+saved:"Mot de passe enregistré.",
+error:"Opération impossible. Vérifiez vos informations et réessayez.",
+closed:"Les inscriptions sont actuellement fermées.",
+qrError:"QR code indisponible."
+},
+en:{
+welcome:"Welcome",
+email:"Email address",
+password:"Password",
+login:"Sign in",
+signup:"Create an account",
+forgot:"Forgot password",
+newPassword:"New password",
+save:"Save",
+createProfile:"Create my profile",
+demo:"Use fictional information only.",
+name:"Fictional name",
+country:"Country",
+personal:"Personal",
+professional:"Professional",
+business:"Business",
+create:"Create my digital identity",
+myIdentity:"My digital identity",
+status:"Verification status",
+unverified:"Unverified",
+pending:"Pending",
+verified:"Verified",
+rejected:"Rejected",
+logout:"Sign out",
+notOfficial:"Experimental digital profile. Not an official identity document.",
+required:"Please complete the fields.",
+weak:"Use at least 12 characters.",
+sent:"If your request is eligible, check your email.",
+saved:"Password saved.",
+error:"Operation failed. Check your information and try again.",
+closed:"Registration is currently closed.",
+qrError:"QR code unavailable."
+},
+es:{
+welcome:"Bienvenido",
+email:"Correo electrónico",
+password:"Contraseña",
+login:"Iniciar sesión",
+signup:"Crear una cuenta",
+forgot:"Olvidé mi contraseña",
+newPassword:"Nueva contraseña",
+save:"Guardar",
+createProfile:"Crear mi perfil",
+demo:"Utilice únicamente información ficticia.",
+name:"Nombre ficticio",
+country:"País",
+personal:"Personal",
+professional:"Profesional",
+business:"Empresa",
+create:"Crear mi identidad digital",
+myIdentity:"Mi identidad digital",
+status:"Estado de verificación",
+unverified:"No verificado",
+pending:"Pendiente",
+verified:"Verificado",
+rejected:"Rechazado",
+logout:"Cerrar sesión",
+notOfficial:"Perfil digital experimental. No es un documento oficial de identidad.",
+required:"Complete los campos.",
+weak:"Utilice al menos 12 caracteres.",
+sent:"Si su solicitud es válida, consulte su correo.",
+saved:"Contraseña guardada.",
+error:"Operación fallida. Compruebe sus datos e inténtelo de nuevo.",
+closed:"El registro está cerrado.",
+qrError:"Código QR no disponible."
+}
+};
+
+function t(key){
+return translations[lang][key] || key;
+}
+
+function language(value){
+lang=value;
+document.documentElement.lang=value;
+
+document.querySelectorAll("[data-t]").forEach(el=>{
+el.textContent=t(el.dataset.t);
+});
+
+document.querySelectorAll("[data-p]").forEach(el=>{
+el.placeholder=t(el.dataset.p);
+});
+
+if(currentProfile){
+$("displayType").textContent=t(currentProfile.account_type);
+$("displayStatus").textContent=t(currentProfile.verification_status);
+}
+}
+
+function message(key){
+$("message").textContent=key?t(key):"";
+}
+
+function show(section){
+["auth","profileForm","dashboard","recovery"].forEach(id=>{
+$(id).hidden=id!==section;
+});
+$("logoutButton").hidden=section==="auth";
+}
+
+async function action(fn){
+if(busy)return;
+busy=true;
+document.querySelectorAll("button").forEach(b=>b.disabled=true);
+message("");
+
+try{
+await fn();
+}catch(error){
+message("error");
+}finally{
+busy=false;
+document.querySelectorAll("button").forEach(b=>b.disabled=false);
+}
+}
+
+async function login(){
+await action(async()=>{
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email||!password){
+message("required");
+return;
+}
+
+const {error}=await db.auth.signInWithPassword({
+email,password
+});
+
+if(error)throw error;
+$("password").value="";
+});
+}
+
+async function signup(){
+await action(async()=>{
+if(!SIGNUP_ENABLED){
+message("closed");
+return;
+}
+
+const email=$("email").value.trim();
+const password=$("password").value;
+
+if(!email||!password){
+message("required");
+return;
+}
+
+if(password.length<12){
+message("weak");
+return;
+}
+
+const {error}=await db.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:REDIRECT_URL
+}
+});
+
+if(error)throw error;
+
+$("password").value="";
+message("sent");
+});
+}
+
+async function forgot(){
+await action(async()=>{
+const email=$("email").value.trim();
+
+if(!email){
+message("required");
+return;
+}
+
+const {error}=await db.auth.resetPasswordForEmail(
+email,
+{redirectTo:REDIRECT_URL}
+);
+
+if(error)throw error;
+message("sent");
+});
+}
+
+async function changePassword(){
+await action(async()=>{
+const password=$("newPassword").value;
+
+if(password.length<12){
+message("weak");
+return;
+}
+
+const {error}=await db.auth.updateUser({
+password
+});
+
+if(error)throw error;
+
+$("newPassword").value="";
+recovering=false;
+
+await db.auth.signOut();
+show("auth");
+message("saved");
+});
+}
+
+async function loadProfile(){
+if(recovering)return;
+
+const {data:{user},error:authError}=await db.auth.getUser();
+
+if(authError||!user){
+currentProfile=null;
+$("qr").replaceChildren();
+show("auth");
+return;
+}
+
+const {data,error}=await db
+.from("profiles")
+.select("full_name,country,account_type,identerra_id,verification_status")
+.eq("user_id",user.id)
+.maybeSingle();
+
+if(error){
+message("error");
+return;
+}
+
+if(!data){
+show("profileForm");
+return;
+}
+
+currentProfile=data;
+renderProfile(data);
+}
+
+async function createProfile(){
+await action(async()=>{
+const full_name=$("fullName").value.trim();
+const country=$("country").value.trim();
+const account_type=$("accountType").value;
+
+if(!full_name||!country){
+message("required");
+return;
+}
+
+const {data:{user},error:authError}=await db.auth.getUser();
+
+if(authError||!user)throw new Error();
+
+const {error}=await db.from("profiles").insert({
+user_id:user.id,
+full_name,
+country,
+account_type
+});
+
+if(error)throw error;
+
+await loadProfile();
+});
+}
+
+function renderProfile(profile){
+$("displayName").textContent=profile.full_name;
+$("displayCountry").textContent=profile.country;
+$("displayType").textContent=t(profile.account_type);
+$("displayId").textContent=profile.identerra_id;
+$("displayStatus").textContent=t(profile.verification_status);
+
+$("qr").replaceChildren();
+
+try{
+new QRCode($("qr"),{
+text:profile.identerra_id,
+width:180,
+height:180,
+correctLevel:QRCode.CorrectLevel.M
+});
+}catch(error){
+$("qr").textContent=t("qrError");
+}
+
+show("dashboard");
+}
+
+async function logout(){
+await action(async()=>{
+const {error}=await db.auth.signOut();
+if(error)throw error;
+
+recovering=false;
+currentProfile=null;
+$("qr").replaceChildren();
+
+["displayName","displayCountry","displayType",
+"displayId","displayStatus"].forEach(id=>{
+$(id).textContent="";
+});
+
+$("password").value="";
+$("fullName").value="";
+$("country").value="";
+show("auth");
+});
+}
+
+$("signupButton").hidden=!SIGNUP_ENABLED;
+
+db.auth.onAuthStateChange((event,session)=>{
+if(event==="PASSWORD_RECOVERY"){
+recovering=true;
+show("recovery");
+return;
+}
+
+if(event==="SIGNED_OUT"){
+recovering=false;
+currentProfile=null;
+$("qr").replaceChildren();
+show("auth");
+return;
+}
+
+if(session&&!recovering){
+setTimeout(()=>{
+loadProfile().catch(()=>message("error"));
+},0);
+}
+});
+
+language("fr");
+</script>
+
+</body>
+</html>
